@@ -39,7 +39,7 @@ export function UploadZone({ onFileSelected, error, disabled = false }: UploadZo
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-col gap-3">
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
@@ -68,12 +68,12 @@ export function UploadZone({ onFileSelected, error, disabled = false }: UploadZo
           setDragging(false);
           handleFiles(e.dataTransfer.files);
         }}
-        className={`relative flex aspect-[4/3] min-h-[300px] w-full cursor-pointer flex-col items-center justify-center px-6 py-10 text-center transition-colors ${
+        className={`relative flex h-full min-h-0 w-full flex-1 cursor-pointer flex-col items-center justify-center px-6 py-10 text-center transition-colors ${
           disabled ? "pointer-events-none opacity-50" : ""
         }`}
         style={{
-          backgroundColor: dragging ? "rgba(201, 253, 52, 0.08)" : "var(--pk-card)",
-          outline: dragging ? "1px solid var(--pk-accent)" : "1px solid var(--pk-line)",
+          backgroundColor: dragging ? "rgba(201, 253, 52, 0.08)" : "transparent",
+          outline: dragging ? "1px solid var(--pk-accent)" : "none",
         }}
       >
         <ImagePlus

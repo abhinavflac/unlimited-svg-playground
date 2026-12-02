@@ -24,9 +24,9 @@ export function GenerationButton({
   const activePreset = DECODING_PRESETS.find((p) => p.id === preset) ?? DECODING_PRESETS[0];
 
   return (
-    <div className="flex flex-col gap-5 pt-2">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <div
             role="radiogroup"
             aria-label="Decoding temperature preset"
@@ -54,10 +54,7 @@ export function GenerationButton({
             })}
           </div>
 
-          <span
-            className="folio-mono text-[11px] uppercase"
-            style={{ color: "var(--pk-soft)" }}
-          >
+          <span className="folio-mono text-[11px] uppercase" style={{ color: "var(--pk-soft)" }}>
             T={activePreset.temperature.toFixed(1)}
           </span>
         </div>
@@ -67,12 +64,12 @@ export function GenerationButton({
         </p>
       </div>
 
-      <div className="flex items-stretch gap-2.5">
+      <div className="flex flex-none items-stretch gap-2.5">
         <button
           type="button"
           onClick={onConvert}
           disabled={!canConvert || isBusy}
-          className="hero-btn flex-1"
+          className="hero-btn w-full sm:w-[248px]"
         >
           <span className="hero-btn__arrow hero-btn__arrow--left" aria-hidden="true">
             {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PixelArrow size={15} />}

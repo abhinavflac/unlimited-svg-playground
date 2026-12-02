@@ -192,6 +192,7 @@ export interface PixelRevealProps {
   letterSpacingEm?: number;
   getFontSize: (containerWidth: number) => number;
   immediate?: boolean;
+  singleLine?: boolean;
   className?: string;
 }
 
@@ -203,11 +204,13 @@ export function PixelReveal({
   letterSpacingEm = -0.04,
   getFontSize,
   immediate = false,
+  singleLine = false,
   className = "",
 }: PixelRevealProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const [fallback, setFallback] = useState(false);
+  const [fallbackSize, setFallbackSize] = useState<number | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
@@ -271,37 +274,61 @@ export function PixelReveal({
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const containerW = Math.max(240, wrap.clientWidth || window.innerWidth * 0.8);
-      const size = getFontSize(containerW);
-      const spacingPx = letterSpacingEm * size;
-      const lineH = size * lineHeight;
+      const requestedSize = getFontSize(containerW);
 
       const measureCtx = document.createElement("canvas").getContext("2d");
       if (!measureCtx) {
         setFallback(true);
         return;
       }
-      measureCtx.font = `${fontWeight} ${size}px ${fontFamily}`;
-      if ("letterSpacing" in measureCtx) {
-        (measureCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
-          `${spacingPx}px`;
+
+      const words = text.split(" ").filter(Boolean);
+      if (words.length === 0) return;
+
+      const applyMeasureFont = (px: number) => {
+        measureCtx.font = `${fontWeight} ${px}px ${fontFamily}`;
+        if ("letterSpacing" in measureCtx) {
+          (measureCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+            `${letterSpacingEm * px}px`;
+        }
+      };
+
+      let size = requestedSize;
+
+      if (singleLine) {
+        // Shrink only as far as needed so the whole string stays on one line.
+        const maxLineW = containerW * 0.995;
+        for (let i = 0; i < 4; i += 1) {
+          applyMeasureFont(size);
+          const spaceW = measureCtx.measureText(" ").width;
+          let total = 0;
+          for (let w = 0; w < words.length; w += 1) {
+            total += measureCtx.measureText(words[w]).width;
+            if (w < words.length - 1) total += spaceW;
+          }
+          if (total <= maxLineW) break;
+          size = Math.max(12, size * (maxLineW / total));
+        }
       }
 
+      applyMeasureFont(size);
+
+      const spacingPx = letterSpacingEm * size;
+      const lineH = size * lineHeight;
       const space = measureCtx.measureText(" ").width;
       const laidOut: Array<{ word: string; x: number; y: number; textW: number; textH: number }> = [];
       let x = 0;
       let y = 0;
 
-      for (const word of text.split(" ").filter(Boolean)) {
+      for (const word of words) {
         const tw = measureCtx.measureText(word).width;
-        if (x + tw > containerW && x > 0) {
+        if (!singleLine && x + tw > containerW && x > 0) {
           x = 0;
           y += lineH;
         }
         laidOut.push({ word, x, y, textW: tw, textH: lineH });
         x += tw + space;
       }
-
-      if (laidOut.length === 0) return;
 
       const padX = 6;
       const padBottom = Math.ceil(size * 0.24);
@@ -479,6 +506,66 @@ export function PixelReveal({
       host.appendChild(canvasEl);
       setFallback(false);
 
+      // Draw one fully-revealed frame off-screen and read it back: if the GPU
+      // produced no pixels, bail out to real DOM text instead of showing a
+      // blank canvas where a headline should be.
+      const paintsPixels = () => {
+        if (!gl || !program) return false;
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(loc.canvasSize, pw, ph);
+        gl.uniform1i(loc.texture, 0);
+        gl.uniform1f(loc.pixelSize, FX.pixelSize);
+        gl.uniform1i(loc.direction, 0);
+        gl.uniform1f(loc.edgeSoftness, FX.edgeSoftness);
+
+        for (const q of quads) {
+          if (q.ghost) continue;
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, q.texture);
+          gl.uniform2f(loc.quadSize, q.physW, q.physH);
+          gl.uniform2f(loc.center, q.px, q.py);
+          gl.uniform1f(loc.rotation, 0);
+          gl.uniform1f(loc.reveal, 1.15);
+          gl.uniform1f(loc.noise, 0);
+          gl.uniform1i(loc.noiseMode, 0);
+          gl.uniform1f(loc.waveRand, 0);
+          gl.uniform2f(loc.resolution, q.physW, q.physH);
+          gl.uniform1f(loc.colorNoise, 0);
+          gl.uniform1f(loc.colorStabilize, 1.5);
+          gl.uniform3f(loc.edgeColor, 0, 0, 0);
+          gl.uniform1f(loc.edgeWidth, 0);
+          gl.uniform1f(loc.edgeIntensity, 0);
+          gl.uniform1f(loc.edgeRandomness, 0);
+          gl.uniform1f(loc.slideClip, 0);
+          gl.uniform2f(loc.globalOffset, q.globalOffset[0], q.globalOffset[1]);
+          gl.uniform2f(loc.globalScale, q.globalScale[0], q.globalScale[1]);
+          gl.uniform1i(loc.perWord, 1);
+          gl.uniform1f(loc.opacity, 1);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        const pixels = new Uint8Array(pw * ph * 4);
+        gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        let lit = 0;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] > 8) {
+            lit += 1;
+            if (lit > 12) return true;
+          }
+        }
+        return false;
+      };
+
+      if (!paintsPixels()) {
+        setFallbackSize(size);
+        setFallback(true);
+        teardown();
+        return;
+      }
+
       const fillVec = hexToRgb(color);
       const edgeVec = hexToRgb(edgeColor);
       const rotRad = (FX.splitRotation * Math.PI) / 180;
@@ -601,17 +688,21 @@ export function PixelReveal({
       window.removeEventListener("resize", onResize);
       teardown();
     };
-  }, [text, fontFamily, fontWeight, lineHeight, letterSpacingEm, getFontSize, immediate, theme]);
+  }, [text, fontFamily, fontWeight, lineHeight, letterSpacingEm, getFontSize, immediate, singleLine, theme]);
 
   if (fallback) {
     return (
       <span
         className={className}
         style={{
+          display: singleLine ? "block" : "inline",
           fontFamily,
           fontWeight,
-          lineHeight,
+          lineHeight: 1.06,
           letterSpacing: `${letterSpacingEm}em`,
+          fontSize: fallbackSize ? `${fallbackSize}px` : undefined,
+          whiteSpace: singleLine ? "nowrap" : "normal",
+          color: "inherit",
         }}
       >
         {text}

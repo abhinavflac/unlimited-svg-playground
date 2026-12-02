@@ -60,7 +60,7 @@ export function Footer() {
           className="folio-mono max-w-2xl text-[11px] leading-relaxed"
           style={{ color: "var(--pk-muted)" }}
         >
-          Experimental community project on unlimited-svg-playground.abhinavflac.dev. Uploaded
+          Experimental community project on playground.abhinavflac.dev/unlimited-svg-playground. Uploaded
           images are validated server-side, processed ephemerally, and automatically purged; output
           SVGs are parsed and sanitized before isolated rendering.
         </p>

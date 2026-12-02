@@ -1,15 +1,19 @@
 "use client";
 
-import { PixelArrow } from "@/app/components/BrandIcons";
+import { useCallback, useState } from "react";
+import { Check, Copy, RefreshCw, Trash2, WrapText } from "lucide-react";
 import { ComparisonViewer } from "@/app/components/ComparisonViewer";
+import { DownloadButton } from "@/app/components/DownloadButton";
 import { Footer } from "@/app/components/Footer";
 import { GenerationButton } from "@/app/components/GenerationButton";
 import { Hero } from "@/app/components/Hero";
 import { ImagePreview } from "@/app/components/ImagePreview";
 import { Navbar } from "@/app/components/Navbar";
+import { PanelAction } from "@/app/components/PanelAction";
 import { SVGCodeViewer } from "@/app/components/SVGCodeViewer";
 import { SVGPreview } from "@/app/components/SVGPreview";
 import { UploadZone } from "@/app/components/UploadZone";
+import { WorkspacePanel } from "@/app/components/WorkspacePanel";
 import { useSvgConversion } from "@/app/hooks/useSvgConversion";
 import { formatBytes, formatDurationMs } from "@/app/lib/format";
 
@@ -35,8 +39,25 @@ export default function PlaygroundPage() {
     cancelConversion,
   } = useSvgConversion();
 
+  const [wrapLines, setWrapLines] = useState(true);
+  const [copied, setCopied] = useState(false);
+
   const isBusy = phase === "submitting" || phase === "processing";
-  const measuredDurationMs = metrics?.durationMs ?? requestDurationMs;
+  const resolvedDurationMs = metrics?.durationMs ?? requestDurationMs;
+  const svgByteSize = svgSource
+    ? (metrics?.svgByteSize ?? new TextEncoder().encode(svgSource).byteLength)
+    : null;
+
+  const copySource = useCallback(async () => {
+    if (!svgSource) return;
+    try {
+      await navigator.clipboard.writeText(svgSource);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  }, [svgSource]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -45,122 +66,166 @@ export default function PlaygroundPage() {
       <main className="flex-1">
         <Hero />
 
-        {/* Open two-column editorial workspace sitting directly on the pinned grid */}
         <section
           aria-label="Conversion workspace"
           className="mx-auto w-full max-w-[1440px]"
           style={{ paddingInline: "var(--page-x)" }}
         >
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left column: Input stage + controls */}
-            <div className="flex flex-col gap-5 lg:col-span-5">
+          <div className="pt-1">
+            <GenerationButton
+              preset={preset}
+              onPresetChange={setPreset}
+              onConvert={() => void startConversion()}
+              onCancel={() => void cancelConversion()}
+              canConvert={Boolean(image)}
+              isBusy={isBusy}
+            />
+          </div>
+
+          <div className="workspace-grid mt-8">
+            <WorkspacePanel
+              index="01"
+              title="Original image"
+              actions={
+                image ? (
+                  <>
+                    <PanelAction
+                      onClick={() => {
+                        const input = document.createElement("input");
+                        input.type = "file";
+                        input.accept = "image/png,image/jpeg,image/webp";
+                        input.onchange = () => {
+                          const file = input.files?.[0];
+                          if (file) selectFile(file);
+                        };
+                        input.click();
+                      }}
+                      disabled={isBusy}
+                      title="Replace image"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>Replace</span>
+                    </PanelAction>
+                    <PanelAction onClick={clearImage} disabled={isBusy} title="Remove image">
+                      <Trash2 className="h-3 w-3" />
+                      <span>Clear</span>
+                    </PanelAction>
+                  </>
+                ) : null
+              }
+            >
               {image ? (
-                <ImagePreview
-                  image={image}
-                  onReplace={selectFile}
-                  onClear={clearImage}
-                  disabled={isBusy}
-                />
+                <ImagePreview image={image} />
               ) : (
-                <UploadZone
-                  onFileSelected={selectFile}
-                  error={uploadError}
-                  disabled={isBusy}
-                />
-              )}
-
-              <div className="flex items-start gap-2.5 pt-1">
-                <span className="mt-1 flex-none" style={{ color: "var(--pk-text)" }}>
-                  <PixelArrow size={16} />
-                </span>
-                <div>
-                  <h2 className="folio-display text-lg leading-tight" style={{ color: "var(--pk-text)" }}>
-                    Input image
-                  </h2>
-                  <p
-                    className="folio-mono mt-1 text-[11px] uppercase"
-                    style={{ color: "var(--pk-soft)" }}
-                  >
-                    Alpha flattened to white, padded to 2048×2048
-                  </p>
+                <div className="workspace-frame">
+                  <UploadZone onFileSelected={selectFile} error={uploadError} disabled={isBusy} />
                 </div>
-              </div>
+              )}
+            </WorkspacePanel>
 
-              <GenerationButton
-                preset={preset}
-                onPresetChange={setPreset}
-                onConvert={() => void startConversion()}
-                onCancel={() => void cancelConversion()}
-                canConvert={Boolean(image)}
-                isBusy={isBusy}
-              />
-            </div>
-
-            {/* Right column: Isolated vector output stage */}
-            <div className="lg:col-span-7">
+            <WorkspacePanel
+              index="02"
+              title="Image → SVG"
+              actions={
+                svgSource ? (
+                  <DownloadButton svgSource={svgSource} sourceFilename={image?.name} variant="ghost" />
+                ) : null
+              }
+            >
               <SVGPreview
                 phase={phase}
                 statusMessage={statusMessage}
                 elapsedMs={elapsedMs}
                 take={take}
                 tokensGenerated={tokensGenerated}
-                svgSource={svgSource}
                 svgPreviewUrl={svgPreviewUrl}
-                sourceFilename={image?.name}
                 errorMessage={errorMessage}
                 onRetry={() => void startConversion()}
               />
-            </div>
+            </WorkspacePanel>
+
+            <WorkspacePanel
+              index="03"
+              title="SVG source"
+              actions={
+                svgSource ? (
+                  <>
+                    <PanelAction
+                      onClick={() => setWrapLines((v) => !v)}
+                      active={wrapLines}
+                      title="Toggle line wrapping"
+                    >
+                      <WrapText className="h-3 w-3" />
+                      <span>Wrap</span>
+                    </PanelAction>
+                    <PanelAction onClick={() => void copySource()} title="Copy SVG source">
+                      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                      <span>{copied ? "Copied" : "Copy"}</span>
+                    </PanelAction>
+                  </>
+                ) : null
+              }
+            >
+              <SVGCodeViewer
+                svgSource={svgSource}
+                wrapLines={wrapLines}
+                emptyMessage="Editable markup, generated token by token"
+              />
+            </WorkspacePanel>
+          </div>
+
+          <div
+            className="folio-mono mt-5 flex flex-wrap items-center gap-x-7 gap-y-1 text-[10px] uppercase tracking-[0.06em]"
+            style={{ color: "var(--pk-muted)" }}
+          >
+            <span>
+              Elapsed{" "}
+              <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                {formatDurationMs(elapsedMs)}
+              </strong>
+            </span>
+            <span>
+              Duration{" "}
+              <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                {resolvedDurationMs !== null ? formatDurationMs(resolvedDurationMs) : "—"}
+              </strong>
+            </span>
+            <span>
+              Take{" "}
+              <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                {take > 0 ? take : "—"}
+              </strong>
+            </span>
+            <span>
+              Tokens{" "}
+              <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                {tokensGenerated > 0 ? tokensGenerated.toLocaleString() : "—"}
+              </strong>
+            </span>
+            <span>
+              Output{" "}
+              <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                {svgByteSize !== null ? formatBytes(svgByteSize) : "—"}
+              </strong>
+            </span>
+            {metrics?.peakVramMb ? (
+              <span>
+                VRAM{" "}
+                <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                  {(metrics.peakVramMb / 1024).toFixed(2)} GB
+                </strong>
+              </span>
+            ) : null}
           </div>
         </section>
 
-        {/* Results section rendered only after an actual completed conversion */}
-        {phase === "completed" && svgSource && svgPreviewUrl && image && (
+        {phase === "completed" && svgPreviewUrl && image && (
           <section
-            aria-label="Conversion results"
-            className="mx-auto mt-20 flex w-full max-w-[1440px] flex-col gap-14"
+            aria-label="Comparison"
+            className="mx-auto mt-20 w-full max-w-[1440px]"
             style={{ paddingInline: "var(--page-x)" }}
           >
-            {/* Quiet mono telemetry line measured from the actual request */}
-            <div
-              className="folio-mono flex flex-wrap items-center gap-x-8 gap-y-2 text-xs uppercase tracking-[0.05em]"
-              style={{ color: "var(--pk-soft)" }}
-            >
-              <span>
-                Duration{" "}
-                <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
-                  {measuredDurationMs !== null ? formatDurationMs(measuredDurationMs) : "—"}
-                </strong>
-              </span>
-              <span>
-                Output{" "}
-                <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
-                  {formatBytes(
-                    metrics?.svgByteSize ?? new TextEncoder().encode(svgSource).byteLength
-                  )}
-                </strong>
-              </span>
-              {metrics?.tokensGenerated ? (
-                <span>
-                  Tokens{" "}
-                  <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
-                    {metrics.tokensGenerated.toLocaleString()}
-                  </strong>
-                </span>
-              ) : null}
-              {metrics?.peakVramMb ? (
-                <span>
-                  Peak VRAM{" "}
-                  <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
-                    {(metrics.peakVramMb / 1024).toFixed(2)} GB
-                  </strong>
-                </span>
-              ) : null}
-            </div>
-
             <ComparisonViewer originalUrl={image.previewUrl} svgPreviewUrl={svgPreviewUrl} />
-
-            <SVGCodeViewer svgSource={svgSource} />
           </section>
         )}
       </main>

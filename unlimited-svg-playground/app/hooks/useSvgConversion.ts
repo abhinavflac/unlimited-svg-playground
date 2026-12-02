@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withBasePath } from "@/app/lib/basePath";
 import {
   DECODING_PRESETS,
   type BackendJobStatus,
@@ -161,7 +162,7 @@ export function useSvgConversion(): UseSvgConversionState {
   const clearImage = useCallback(() => {
     if (activeJobIdRef.current) {
       const idToCancel = activeJobIdRef.current;
-      void fetch(`/api/jobs/${idToCancel}`, { method: "DELETE" }).catch(() => {});
+      void fetch(withBasePath(`/api/jobs/${idToCancel}`), { method: "DELETE" }).catch(() => {});
     }
     resetGeneration();
     if (imageUrlRef.current) {
@@ -179,7 +180,7 @@ export function useSvgConversion(): UseSvgConversionState {
 
     if (jobId) {
       try {
-        await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+        await fetch(withBasePath(`/api/jobs/${jobId}`), { method: "DELETE" });
       } catch {
         // Best-effort cancellation
       }
@@ -210,7 +211,7 @@ export function useSvgConversion(): UseSvgConversionState {
     formData.append("temperature", String(presetObj.temperature));
 
     try {
-      const resp = await fetch("/api/convert", {
+      const resp = await fetch(withBasePath("/api/convert"), {
         method: "POST",
         body: formData,
       });
@@ -239,7 +240,7 @@ export function useSvgConversion(): UseSvgConversionState {
         if (activeJobIdRef.current !== jobId) return;
 
         try {
-          const pollResp = await fetch(`/api/jobs/${jobId}`, {
+          const pollResp = await fetch(withBasePath(`/api/jobs/${jobId}`), {
             method: "GET",
             cache: "no-store",
           });

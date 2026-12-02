@@ -1,100 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Copy, WrapText } from "lucide-react";
-import { PixelArrow } from "@/app/components/BrandIcons";
-import { formatBytes } from "@/app/lib/format";
+import { useMemo } from "react";
 
 interface SVGCodeViewerProps {
-  svgSource: string;
+  svgSource: string | null;
+  wrapLines?: boolean;
+  emptyMessage?: string;
 }
 
-export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
-  const [copied, setCopied] = useState(false);
-  const [wrapLines, setWrapLines] = useState(true);
+export function SVGCodeViewer({
+  svgSource,
+  wrapLines = true,
+  emptyMessage,
+}: SVGCodeViewerProps) {
+  const lines = useMemo(() => (svgSource ? svgSource.split("\n") : []), [svgSource]);
 
-  const stats = useMemo(() => {
-    const bytes = new TextEncoder().encode(svgSource).byteLength;
-    const lines = svgSource.split("\n").length;
-    return { bytes, lines };
-  }, [svgSource]);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(svgSource);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable
-    }
-  };
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <PixelArrow size={16} />
-          <h2 className="folio-display text-xl" style={{ color: "var(--pk-text)" }}>
-            SVG Source
-          </h2>
-          <span
-            className="folio-mono text-[11px] uppercase"
-            style={{ color: "var(--pk-soft)" }}
+  if (!svgSource) {
+    return (
+      <div className="workspace-frame">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+          <p className="folio-display text-[15px]" style={{ color: "var(--pk-text)" }}>
+            SVG source appears here
+          </p>
+          <p
+            className="folio-mono mt-2 max-w-[240px] text-[10px] uppercase leading-relaxed tracking-[0.06em]"
+            style={{ color: "var(--pk-muted)" }}
           >
-            {formatBytes(stats.bytes)} · {stats.lines.toLocaleString()} lines
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setWrapLines((v) => !v)}
-            className="folio-mono inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
-            style={{
-              backgroundColor: wrapLines ? "var(--pk-strong-bg)" : "var(--pk-weak-bg)",
-              color: wrapLines ? "var(--pk-strong-fg)" : "var(--pk-soft)",
-            }}
-          >
-            <WrapText className="h-3.5 w-3.5" />
-            <span>Wrap</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleCopy()}
-            className="folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em]"
-            style={{
-              backgroundColor: "var(--pk-weak-bg)",
-              color: "var(--pk-weak-fg)",
-            }}
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5" style={{ color: "var(--pk-accent-ink)" }} />
-                <span>Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy source</span>
-              </>
-            )}
-          </button>
+            {emptyMessage ?? "Editable markup, generated token by token"}
+          </p>
         </div>
       </div>
+    );
+  }
 
-      <pre
-        className={`folio-ibm max-h-[400px] overflow-auto p-5 text-xs leading-relaxed ${
-          wrapLines ? "whitespace-pre-wrap break-all" : "whitespace-pre"
-        }`}
-        style={{
-          backgroundColor: "var(--pk-card)",
-          outline: "1px solid var(--pk-line)",
-          color: "var(--pk-text)",
-        }}
-      >
-        <code>{svgSource}</code>
-      </pre>
+  return (
+    <div className="workspace-frame">
+      <div className={`workspace-code ${wrapLines ? "" : "workspace-code--nowrap"}`}>
+        <div>
+          {lines.map((line, index) => (
+            <div className="workspace-code__line" key={index}>
+              <span className="workspace-code__num">{index + 1}</span>
+              <span className="workspace-code__text">{line || " "}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

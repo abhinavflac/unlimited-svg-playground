@@ -7,12 +7,14 @@ interface DownloadButtonProps {
   svgSource: string | null;
   sourceFilename?: string | null;
   disabled?: boolean;
+  variant?: "solid" | "ghost";
 }
 
 export function DownloadButton({
   svgSource,
   sourceFilename,
   disabled = false,
+  variant = "solid",
 }: DownloadButtonProps) {
   const handleDownload = () => {
     if (!svgSource) return;
@@ -32,11 +34,19 @@ export function DownloadButton({
       type="button"
       onClick={handleDownload}
       disabled={disabled || !svgSource}
-      className="folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35"
-      style={{
-        backgroundColor: "var(--pk-accent)",
-        color: "var(--pk-accent-fg)",
-      }}
+      className={
+        variant === "ghost"
+          ? "folio-mono inline-flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-[0.06em] transition-opacity hover:opacity-75 disabled:cursor-not-allowed disabled:opacity-30"
+          : "folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35"
+      }
+      style={
+        variant === "ghost"
+          ? { color: "var(--pk-text)" }
+          : {
+              backgroundColor: "var(--pk-accent)",
+              color: "var(--pk-accent-fg)",
+            }
+      }
     >
       <Download className="h-3.5 w-3.5" />
       <span>Download SVG</span>

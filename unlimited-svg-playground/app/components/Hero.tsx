@@ -17,18 +17,7 @@ export function Hero() {
       style={{ paddingInline: "var(--page-x)" }}
     >
       <div className="flex flex-col items-start">
-        <p
-          className="folio-ibm mb-5 flex flex-col text-[12px] font-semibold uppercase leading-[1.15] tracking-[0.05em] sm:text-[13px]"
-          style={{ color: "var(--pk-text)" }}
-        >
-          <span>EXPERIMENTAL</span>
-          <span style={{ color: "var(--pk-soft)" }}>BAIDU UNLIMITED-SVG</span>
-        </p>
-
-        <h1
-          className="w-full max-w-[980px]"
-          aria-label="Turn images into editable vectors."
-        >
+        <h1 className="w-full" aria-label="Turn images into editable vectors.">
           <span className="sr-only">Turn images into editable vectors.</span>
           <PixelReveal
             text="Turn images into editable vectors."
@@ -37,6 +26,7 @@ export function Hero() {
             letterSpacingEm={-0.04}
             getFontSize={getHeroFontSize}
             immediate
+            singleLine
           />
         </h1>
 

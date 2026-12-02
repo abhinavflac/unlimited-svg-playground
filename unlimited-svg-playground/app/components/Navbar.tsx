@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LogoMark, PixelArrow } from "@/app/components/BrandIcons";
 import { ThemeToggle } from "@/app/components/ThemeToggle";
+import { withBasePath } from "@/app/lib/basePath";
 import type { ExperimentStatusResponse } from "@/app/types/conversion";
 
 const HOME_URL = "https://abhinavflac.dev";
@@ -18,7 +19,7 @@ export function Navbar() {
 
     async function fetchStatus() {
       try {
-        const resp = await fetch("/api/status", { cache: "no-store" });
+        const resp = await fetch(withBasePath("/api/status"), { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = (await resp.json()) as ExperimentStatusResponse;
         if (active) setStatus(data);
