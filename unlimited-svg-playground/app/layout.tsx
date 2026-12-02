@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { GrainOverlay } from "@/app/components/GrainOverlay";
+import { GridBackground } from "@/app/components/GridBackground";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "Unlimited SVG Playground — Baidu Unlimited-SVG",
+  title: "Unlimited SVG Playground | abhinavflac",
   description:
-    "Experiment with AI-powered image-to-SVG reconstruction using Baidu Unlimited-SVG.",
+    "Experiment with AI-powered image-to-SVG reconstruction using Baidu Unlimited-SVG — part of the abhinavflac.dev lab.",
+  metadataBase: new URL("https://unlimited-svg-playground.abhinavflac.dev"),
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({
@@ -26,9 +23,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-blue-500/30 selection:text-blue-200">
-        {children}
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <body className="min-h-screen antialiased">
+        <GridBackground />
+        <div className="relative z-10 flex min-h-screen flex-col">{children}</div>
+        <GrainOverlay opacity={0.075} />
       </body>
     </html>
   );

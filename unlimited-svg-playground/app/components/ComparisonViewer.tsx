@@ -15,24 +15,38 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
   const [splitPercent, setSplitPercent] = useState<number>(50);
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div className="folio-card p-5 sm:p-6">
+      <div
+        className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4"
+        style={{ borderColor: "var(--pk-line)" }}
+      >
         <div>
-          <h2 className="text-sm font-medium text-zinc-100">Visual Comparison</h2>
-          <p className="text-xs text-zinc-500">
-            Compare the original raster upload against the reconstructed SVG output.
+          <div className="flex items-center gap-2">
+            <span className="folio-square" />
+            <h2
+              className="folio-mono text-xs uppercase tracking-[0.08em]"
+              style={{ color: "var(--pk-text)" }}
+            >
+              Visual Comparison
+            </h2>
+          </div>
+          <p className="folio-mono mt-1 text-[11px]" style={{ color: "var(--pk-soft)" }}>
+            Compare original raster input against the reconstructed SVG output.
           </p>
         </div>
 
-        <div className="flex items-center rounded-md border border-zinc-800 bg-zinc-950 p-0.5">
+        <div
+          className="flex items-center border"
+          style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
+        >
           <button
             type="button"
             onClick={() => setMode("side-by-side")}
-            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${
-              mode === "side-by-side"
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
+            className="folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            style={{
+              backgroundColor: mode === "side-by-side" ? "var(--pk-accent)" : "transparent",
+              color: mode === "side-by-side" ? "var(--pk-accent-fg)" : "var(--pk-soft)",
+            }}
           >
             <Columns2 className="h-3.5 w-3.5" />
             <span>Side by Side</span>
@@ -40,11 +54,12 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
           <button
             type="button"
             onClick={() => setMode("slider")}
-            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${
-              mode === "slider"
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
+            className="folio-mono inline-flex items-center gap-1.5 border-l px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            style={{
+              borderColor: "var(--pk-line)",
+              backgroundColor: mode === "slider" ? "var(--pk-accent)" : "transparent",
+              color: mode === "slider" ? "var(--pk-accent-fg)" : "var(--pk-soft)",
+            }}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Split Overlay</span>
@@ -54,9 +69,15 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
 
       {mode === "side-by-side" ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <figure className="flex flex-col overflow-hidden rounded-md border border-zinc-800 bg-zinc-950">
-            <figcaption className="border-b border-zinc-800/80 px-3 py-2 font-mono text-[11px] text-zinc-400">
-              Original Raster
+          <figure
+            className="flex flex-col overflow-hidden border"
+            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
+          >
+            <figcaption
+              className="folio-mono border-b px-3 py-2 text-[11px] uppercase tracking-[0.06em]"
+              style={{ borderColor: "var(--pk-line)", color: "var(--pk-soft)" }}
+            >
+              01 / Original Raster
             </figcaption>
             <div className="flex h-[320px] items-center justify-center bg-white p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -68,9 +89,15 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
             </div>
           </figure>
 
-          <figure className="flex flex-col overflow-hidden rounded-md border border-zinc-800 bg-zinc-950">
-            <figcaption className="border-b border-zinc-800/80 px-3 py-2 font-mono text-[11px] text-blue-400">
-              Generated SVG
+          <figure
+            className="flex flex-col overflow-hidden border"
+            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
+          >
+            <figcaption
+              className="folio-mono border-b px-3 py-2 text-[11px] uppercase tracking-[0.06em]"
+              style={{ borderColor: "var(--pk-line)", color: "var(--pk-accent-ink)" }}
+            >
+              02 / Generated SVG
             </figcaption>
             <div className="flex h-[320px] items-center justify-center bg-white p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -84,8 +111,10 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="relative h-[380px] overflow-hidden rounded-md border border-zinc-800 bg-white">
-            {/* Base layer: Generated SVG */}
+          <div
+            className="relative h-[380px] overflow-hidden border bg-white"
+            style={{ borderColor: "var(--pk-line)" }}
+          >
             <div className="absolute inset-0 flex items-center justify-center p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -95,7 +124,6 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
               />
             </div>
 
-            {/* Clipped layer: Original Raster */}
             <div
               className="absolute inset-0 flex items-center justify-center p-4"
               style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
@@ -108,23 +136,27 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
               />
             </div>
 
-            {/* Divider line */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 w-px bg-blue-500"
-              style={{ left: `${splitPercent}%` }}
+              className="pointer-events-none absolute inset-y-0 w-[2px]"
+              style={{ left: `${splitPercent}%`, backgroundColor: "#c9fd34" }}
             />
 
-            <span className="pointer-events-none absolute left-3 top-3 rounded bg-zinc-950/85 px-2 py-0.5 font-mono text-[11px] text-zinc-200">
+            <span className="folio-mono pointer-events-none absolute left-3 top-3 bg-[#121212] px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] text-[#f5f5f6]">
               Original
             </span>
-            <span className="pointer-events-none absolute right-3 top-3 rounded bg-zinc-950/85 px-2 py-0.5 font-mono text-[11px] text-blue-300">
+            <span className="folio-mono pointer-events-none absolute right-3 top-3 bg-[#c9fd34] px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] text-[#0a0a0a]">
               SVG
             </span>
           </div>
 
           <div className="flex items-center gap-3 px-1">
-            <span className="font-mono text-[11px] text-zinc-500">Original</span>
+            <span
+              className="folio-mono text-[11px] uppercase tracking-[0.06em]"
+              style={{ color: "var(--pk-soft)" }}
+            >
+              Original
+            </span>
             <input
               type="range"
               min={0}
@@ -132,9 +164,15 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
               value={splitPercent}
               onChange={(e) => setSplitPercent(Number(e.target.value))}
               aria-label="Comparison split position"
-              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-zinc-800 accent-blue-500"
+              className="h-1 flex-1 cursor-pointer appearance-none bg-neutral-700"
+              style={{ accentColor: "#c9fd34" }}
             />
-            <span className="font-mono text-[11px] text-zinc-500">SVG</span>
+            <span
+              className="folio-mono text-[11px] uppercase tracking-[0.06em]"
+              style={{ color: "var(--pk-soft)" }}
+            >
+              SVG
+            </span>
           </div>
         </div>
       )}

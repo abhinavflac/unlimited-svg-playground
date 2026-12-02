@@ -29,13 +29,24 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
   };
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/40">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Code2 className="h-4 w-4 text-zinc-400" />
-          <h2 className="text-sm font-medium text-zinc-100">Raw SVG Source</h2>
-          <span className="font-mono text-[11px] text-zinc-500">
-            {formatBytes(stats.bytes)} · {stats.lines.toLocaleString()} lines
+    <div className="folio-card">
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5"
+        style={{ borderColor: "var(--pk-line)" }}
+      >
+        <div className="flex items-center gap-2.5">
+          <Code2 className="h-4 w-4" style={{ color: "var(--pk-accent-ink)" }} />
+          <h2
+            className="folio-mono text-xs uppercase tracking-[0.08em]"
+            style={{ color: "var(--pk-text)" }}
+          >
+            Raw SVG Source
+          </h2>
+          <span
+            className="folio-mono text-[11px] uppercase tracking-[0.04em]"
+            style={{ color: "var(--pk-soft)" }}
+          >
+            {formatBytes(stats.bytes)} · {stats.lines.toLocaleString()} LINES
           </span>
         </div>
 
@@ -43,11 +54,12 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
           <button
             type="button"
             onClick={() => setWrapLines((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
-              wrapLines
-                ? "border-zinc-700 bg-zinc-800 text-zinc-100"
-                : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
-            }`}
+            className="folio-mono inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            style={{
+              borderColor: wrapLines ? "var(--pk-strong-bg)" : "var(--pk-line)",
+              backgroundColor: wrapLines ? "var(--pk-strong-bg)" : "var(--pk-inset)",
+              color: wrapLines ? "var(--pk-strong-fg)" : "var(--pk-soft)",
+            }}
           >
             <WrapText className="h-3.5 w-3.5" />
             <span>Wrap</span>
@@ -56,11 +68,16 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
+            className="folio-mono inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            style={{
+              borderColor: "var(--pk-line)",
+              backgroundColor: "var(--pk-weak-bg)",
+              color: "var(--pk-weak-fg)",
+            }}
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <Check className="h-3.5 w-3.5" style={{ color: "var(--pk-accent-ink)" }} />
                 <span>Copied</span>
               </>
             ) : (
@@ -74,9 +91,10 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
       </div>
 
       <pre
-        className={`max-h-[380px] overflow-auto bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300 ${
+        className={`folio-mono max-h-[380px] overflow-auto p-5 text-xs leading-relaxed ${
           wrapLines ? "whitespace-pre-wrap break-all" : "whitespace-pre"
         }`}
+        style={{ backgroundColor: "var(--pk-inset)", color: "var(--pk-text)" }}
       >
         <code>{svgSource}</code>
       </pre>

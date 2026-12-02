@@ -32,7 +32,12 @@ export function DownloadButton({
       type="button"
       onClick={handleDownload}
       disabled={disabled || !svgSource}
-      className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+      className="folio-mono inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
+      style={{
+        borderColor: "var(--pk-accent)",
+        backgroundColor: "var(--pk-accent)",
+        color: "var(--pk-accent-fg)",
+      }}
     >
       <Download className="h-3.5 w-3.5" />
       <span>Download SVG</span>

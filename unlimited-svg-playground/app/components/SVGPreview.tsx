@@ -57,7 +57,7 @@ export function SVGPreview({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API may be blocked in insecure contexts
+      // Clipboard API unavailable
     }
   };
 
@@ -65,51 +65,77 @@ export function SVGPreview({
     setZoom((current) => {
       const idx = ZOOM_STEPS.findIndex((z) => z >= current);
       if (direction === 1) {
-        return ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, (idx === -1 ? ZOOM_STEPS.length - 1 : idx) + 1)];
+        return ZOOM_STEPS[
+          Math.min(ZOOM_STEPS.length - 1, (idx === -1 ? ZOOM_STEPS.length - 1 : idx) + 1)
+        ];
       }
-      return ZOOM_STEPS[Math.max(0, (idx <= 0 ? 0 : idx - 1))];
+      return ZOOM_STEPS[Math.max(0, idx <= 0 ? 0 : idx - 1)];
     });
   };
 
-  const backdropClass =
+  const backdropStyle =
     backdrop === "light"
-      ? "bg-white"
+      ? { backgroundColor: "#ffffff" }
       : backdrop === "dark"
-        ? "bg-zinc-950"
-        : "svg-checkerboard";
+        ? { backgroundColor: "#101010" }
+        : undefined;
 
   return (
-    <div className="flex h-full flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center rounded-md border border-zinc-800 bg-zinc-950 p-0.5">
-            {(["light", "checker", "dark"] as const).map((mode) => (
+    <div className="flex h-full flex-col gap-4">
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b pb-3.5"
+        style={{ borderColor: "var(--pk-line)" }}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 pr-2">
+            <span className="folio-square" />
+            <h2
+              className="folio-mono text-[11px] uppercase tracking-[0.08em]"
+              style={{ color: "var(--pk-text)" }}
+            >
+              Vector Output
+            </h2>
+          </div>
+
+          <div
+            className="flex items-center border"
+            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
+          >
+            {(["light", "checker", "dark"] as const).map((mode, idx) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setBackdrop(mode)}
-                className={`rounded px-2 py-1 text-[11px] capitalize transition-colors ${
-                  backdrop === mode
-                    ? "bg-zinc-800 text-zinc-100"
-                    : "text-zinc-500 hover:text-zinc-300"
-                }`}
+                className="folio-mono px-2 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors"
+                style={{
+                  borderLeft: idx > 0 ? "1px solid var(--pk-line)" : undefined,
+                  backgroundColor: backdrop === mode ? "var(--pk-strong-bg)" : "transparent",
+                  color: backdrop === mode ? "var(--pk-strong-fg)" : "var(--pk-soft)",
+                }}
               >
                 {mode}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center rounded-md border border-zinc-800 bg-zinc-950 p-0.5">
+          <div
+            className="flex items-center border"
+            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
+          >
             <button
               type="button"
               onClick={() => stepZoom(-1)}
               disabled={!svgPreviewUrl || zoom <= ZOOM_STEPS[0]}
               aria-label="Zoom out"
-              className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30"
+              className="p-1.5 transition-opacity disabled:opacity-30"
+              style={{ color: "var(--pk-soft)" }}
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
-            <span className="min-w-[44px] text-center font-mono text-[11px] text-zinc-400">
+            <span
+              className="folio-mono min-w-[46px] border-x px-1.5 text-center text-[10px]"
+              style={{ borderColor: "var(--pk-line)", color: "var(--pk-text)" }}
+            >
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -117,7 +143,8 @@ export function SVGPreview({
               onClick={() => stepZoom(1)}
               disabled={!svgPreviewUrl || zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
               aria-label="Zoom in"
-              className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30"
+              className="p-1.5 transition-opacity disabled:opacity-30"
+              style={{ color: "var(--pk-soft)" }}
             >
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
@@ -126,7 +153,8 @@ export function SVGPreview({
               onClick={() => setZoom(1)}
               disabled={!svgPreviewUrl || zoom === 1}
               aria-label="Reset zoom"
-              className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30"
+              className="border-l p-1.5 transition-opacity disabled:opacity-30"
+              style={{ borderColor: "var(--pk-line)", color: "var(--pk-soft)" }}
             >
               <Maximize2 className="h-3 w-3" />
             </button>
@@ -138,11 +166,16 @@ export function SVGPreview({
             type="button"
             onClick={() => void handleCopy()}
             disabled={!svgSource}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="folio-mono inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+            style={{
+              borderColor: "var(--pk-line)",
+              backgroundColor: "var(--pk-weak-bg)",
+              color: "var(--pk-weak-fg)",
+            }}
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <Check className="h-3.5 w-3.5" style={{ color: "var(--pk-accent-ink)" }} />
                 <span>Copied</span>
               </>
             ) : (
@@ -157,37 +190,66 @@ export function SVGPreview({
         </div>
       </div>
 
-      <div className="relative flex min-h-[360px] flex-1 items-center justify-center overflow-auto rounded-lg border border-zinc-800 bg-zinc-950">
+      <div
+        className="relative flex min-h-[380px] flex-1 items-center justify-center overflow-auto border"
+        style={{
+          borderColor: "var(--pk-line)",
+          backgroundColor: "var(--pk-inset)",
+        }}
+      >
         {isBusy && (
           <div className="flex max-w-sm flex-col items-center px-6 py-10 text-center">
-            <Loader2 className="mb-4 h-7 w-7 animate-spin text-blue-500" />
-            <p className="text-sm font-medium text-zinc-200">
+            <Loader2
+              className="mb-4 h-7 w-7 animate-spin"
+              style={{ color: "var(--pk-accent-ink)" }}
+            />
+            <p className="text-sm" style={{ color: "var(--pk-text)" }}>
               {statusMessage || "Running model inference..."}
             </p>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-zinc-500">
-              <span>Elapsed {formatDurationMs(elapsedMs)}</span>
-              {take > 0 && <span>· Take {take}</span>}
-              {tokensGenerated > 0 && <span>· {tokensGenerated.toLocaleString()} tokens</span>}
+            <div
+              className="folio-mono mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] uppercase tracking-[0.05em]"
+              style={{ color: "var(--pk-soft)" }}
+            >
+              <span>ELAPSED {formatDurationMs(elapsedMs)}</span>
+              {take > 0 && <span>· TAKE {take}</span>}
+              {tokensGenerated > 0 && <span>· {tokensGenerated.toLocaleString()} TOKENS</span>}
             </div>
-            <p className="mt-4 text-xs text-zinc-500">
-              Complex graphics can take 30–180 seconds on ZeroGPU as the model emits vector paths.
+            <p className="folio-mono mt-4 text-[11px]" style={{ color: "var(--pk-muted)" }}>
+              Complex graphics can take 15–120 seconds on GPU while vector paths stream.
             </p>
           </div>
         )}
 
         {!isBusy && phase === "error" && (
           <div className="flex max-w-md flex-col items-center px-6 py-10 text-center">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-red-900/70 bg-red-950/40 text-red-400">
+            <div
+              className="mb-3 flex h-10 w-10 items-center justify-center border"
+              style={{
+                borderColor: "var(--pk-danger-border)",
+                backgroundColor: "var(--pk-danger-bg)",
+                color: "var(--pk-danger-text)",
+              }}
+            >
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <p className="text-sm font-medium text-zinc-100">Conversion failed</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+            <p className="text-sm" style={{ color: "var(--pk-text)" }}>
+              Conversion failed
+            </p>
+            <p
+              className="folio-mono mt-2 text-xs leading-relaxed"
+              style={{ color: "var(--pk-soft)" }}
+            >
               {errorMessage || "An error occurred while converting the image."}
             </p>
             <button
               type="button"
               onClick={onRetry}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+              className="folio-mono mt-4 inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-[0.06em]"
+              style={{
+                borderColor: "var(--pk-line)",
+                backgroundColor: "var(--pk-weak-bg)",
+                color: "var(--pk-weak-fg)",
+              }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Try again</span>
@@ -197,7 +259,10 @@ export function SVGPreview({
 
         {!isBusy && phase === "completed" && svgPreviewUrl && (
           <div
-            className={`flex min-h-full min-w-full items-center justify-center p-6 ${backdropClass}`}
+            className={`flex min-h-full min-w-full items-center justify-center p-6 ${
+              backdrop === "checker" ? "svg-checkerboard" : ""
+            }`}
+            style={backdropStyle}
           >
             {/* Isolated image context: browser blocks SVG scripts, external requests, and DOM access */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -215,10 +280,17 @@ export function SVGPreview({
 
         {!isBusy && phase === "idle" && (
           <div className="flex max-w-xs flex-col items-center px-6 py-10 text-center">
-            <p className="font-mono text-xs uppercase tracking-wider text-zinc-600">
+            <span className="folio-square mb-3" />
+            <p
+              className="folio-mono text-[11px] uppercase tracking-[0.1em]"
+              style={{ color: "var(--pk-soft)" }}
+            >
               Vector Output Canvas
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+            <p
+              className="folio-mono mt-2.5 text-[11px] leading-relaxed"
+              style={{ color: "var(--pk-muted)" }}
+            >
               Upload a PNG, JPEG, or WebP image on the left and start conversion to preview the
               reconstructed SVG in an isolated canvas.
             </p>

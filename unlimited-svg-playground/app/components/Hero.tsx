@@ -1,23 +1,48 @@
-import { FlaskConical } from "lucide-react";
-
 export function Hero() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-      <div className="max-w-2xl">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-300">
-          <FlaskConical className="h-3.5 w-3.5" />
-          <span>Experimental</span>
-          <span className="text-zinc-600">/</span>
-          <span className="font-mono text-[11px] text-zinc-400">baidu/Unlimited-SVG</span>
+    <section
+      className="mx-auto w-full max-w-[1440px] pb-10 pt-24 sm:pb-12 sm:pt-28"
+      style={{ paddingInline: "var(--page-x)" }}
+    >
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-3xl">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 border px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] folio-mono" style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-card)", color: "var(--pk-text)" }}>
+              <span className="folio-square" />
+              <span>Experimental</span>
+            </span>
+            <span
+              className="folio-mono text-[11px] uppercase tracking-[0.08em]"
+              style={{ color: "var(--pk-soft)" }}
+            >
+              BAIDU / UNLIMITED-SVG · 2048² GLOBAL VIEW
+            </span>
+          </div>
+
+          <h1
+            className="folio-display text-[clamp(2.25rem,5.4vw,4.5rem)] leading-[0.94] tracking-[-0.04em]"
+            style={{ color: "var(--pk-text)" }}
+          >
+            Turn images into editable vectors.
+          </h1>
+
+          <p
+            className="folio-mono mt-5 max-w-2xl text-[13px] uppercase leading-[1.65] tracking-[0.01em] sm:text-[14px]"
+            style={{ color: "var(--pk-soft)" }}
+          >
+            Experiment with AI-powered image-to-SVG reconstruction using Baidu Unlimited-SVG.
+          </p>
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-100 sm:text-4xl">
-          Turn images into editable vectors.
-        </h1>
-
-        <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-          Experiment with AI-powered image-to-SVG reconstruction using Baidu Unlimited-SVG.
-        </p>
+        <div
+          className="folio-mono hidden flex-col items-end gap-1 border-l pl-5 text-right text-[11px] uppercase tracking-[0.08em] lg:flex"
+          style={{ borderColor: "var(--pk-line)", color: "var(--pk-muted)" }}
+        >
+          <span>ABHINAVFLAC.DEV / LAB</span>
+          <span style={{ color: "var(--pk-soft)" }}>
+            UNLIMITED-SVG-PLAYGROUND.ABHINAVFLAC.DEV
+          </span>
+        </div>
       </div>
     </section>
   );
