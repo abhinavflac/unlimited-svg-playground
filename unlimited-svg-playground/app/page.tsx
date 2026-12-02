@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Cpu, FileCode2, Layers } from "lucide-react";
+import { PixelArrow } from "@/app/components/BrandIcons";
 import { ComparisonViewer } from "@/app/components/ComparisonViewer";
 import { Footer } from "@/app/components/Footer";
 import { GenerationButton } from "@/app/components/GenerationButton";
@@ -45,51 +45,45 @@ export default function PlaygroundPage() {
       <main className="flex-1">
         <Hero />
 
-        {/* Two-panel architectural workspace */}
+        {/* Open two-column editorial workspace sitting directly on the pinned grid */}
         <section
           aria-label="Conversion workspace"
           className="mx-auto w-full max-w-[1440px]"
           style={{ paddingInline: "var(--page-x)" }}
         >
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Left panel: Input upload, preview, and conversion controls */}
-            <div className="folio-card flex flex-col justify-between gap-6 p-5 sm:p-6 lg:col-span-5">
-              <div className="flex flex-col gap-4">
-                <div
-                  className="flex items-center justify-between border-b pb-3.5"
-                  style={{ borderColor: "var(--pk-line)" }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="folio-square" />
-                    <h2
-                      className="folio-mono text-[11px] uppercase tracking-[0.08em]"
-                      style={{ color: "var(--pk-text)" }}
-                    >
-                      01 / Input Image
-                    </h2>
-                  </div>
-                  <span
-                    className="folio-mono text-[11px] uppercase tracking-[0.06em]"
-                    style={{ color: "var(--pk-muted)" }}
-                  >
-                    PNG · JPG · WEBP
-                  </span>
-                </div>
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left column: Input stage + controls */}
+            <div className="flex flex-col gap-5 lg:col-span-5">
+              {image ? (
+                <ImagePreview
+                  image={image}
+                  onReplace={selectFile}
+                  onClear={clearImage}
+                  disabled={isBusy}
+                />
+              ) : (
+                <UploadZone
+                  onFileSelected={selectFile}
+                  error={uploadError}
+                  disabled={isBusy}
+                />
+              )}
 
-                {image ? (
-                  <ImagePreview
-                    image={image}
-                    onReplace={selectFile}
-                    onClear={clearImage}
-                    disabled={isBusy}
-                  />
-                ) : (
-                  <UploadZone
-                    onFileSelected={selectFile}
-                    error={uploadError}
-                    disabled={isBusy}
-                  />
-                )}
+              <div className="flex items-start gap-2.5 pt-1">
+                <span className="mt-1 flex-none" style={{ color: "var(--pk-text)" }}>
+                  <PixelArrow size={16} />
+                </span>
+                <div>
+                  <h2 className="folio-display text-lg leading-tight" style={{ color: "var(--pk-text)" }}>
+                    Input image
+                  </h2>
+                  <p
+                    className="folio-mono mt-1 text-[11px] uppercase"
+                    style={{ color: "var(--pk-soft)" }}
+                  >
+                    Alpha flattened to white, padded to 2048×2048
+                  </p>
+                </div>
               </div>
 
               <GenerationButton
@@ -102,8 +96,8 @@ export default function PlaygroundPage() {
               />
             </div>
 
-            {/* Right panel: Highlighted vector output preview */}
-            <div className="folio-card folio-card--accent p-5 sm:p-6 lg:col-span-7">
+            {/* Right column: Isolated vector output stage */}
+            <div className="lg:col-span-7">
               <SVGPreview
                 phase={phase}
                 statusMessage={statusMessage}
@@ -120,93 +114,48 @@ export default function PlaygroundPage() {
           </div>
         </section>
 
-        {/* Results section rendered only after an actual completed generation */}
+        {/* Results section rendered only after an actual completed conversion */}
         {phase === "completed" && svgSource && svgPreviewUrl && image && (
           <section
             aria-label="Conversion results"
-            className="mx-auto mt-8 flex w-full max-w-[1440px] flex-col gap-5"
+            className="mx-auto mt-20 flex w-full max-w-[1440px] flex-col gap-14"
             style={{ paddingInline: "var(--page-x)" }}
           >
-            {/* Actual measured request telemetry (never fabricated) */}
+            {/* Quiet mono telemetry line measured from the actual request */}
             <div
-              className="grid grid-cols-2 border sm:grid-cols-4"
-              style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-card)" }}
+              className="folio-mono flex flex-wrap items-center gap-x-8 gap-y-2 text-xs uppercase tracking-[0.05em]"
+              style={{ color: "var(--pk-soft)" }}
             >
-              <div className="border-b border-r p-4 sm:border-b-0" style={{ borderColor: "var(--pk-line)" }}>
-                <div
-                  className="folio-mono flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em]"
-                  style={{ color: "var(--pk-soft)" }}
-                >
-                  <Clock className="h-3.5 w-3.5" style={{ color: "var(--pk-accent-ink)" }} />
-                  <span>Generation Duration</span>
-                </div>
-                <p
-                  className="folio-display mt-1.5 text-xl tracking-[-0.02em]"
-                  style={{ color: "var(--pk-text)" }}
-                >
+              <span>
+                Duration{" "}
+                <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
                   {measuredDurationMs !== null ? formatDurationMs(measuredDurationMs) : "—"}
-                </p>
-              </div>
-
-              <div className="border-b p-4 sm:border-b-0 sm:border-r" style={{ borderColor: "var(--pk-line)" }}>
-                <div
-                  className="folio-mono flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em]"
-                  style={{ color: "var(--pk-soft)" }}
-                >
-                  <FileCode2 className="h-3.5 w-3.5" style={{ color: "var(--pk-accent-ink)" }} />
-                  <span>SVG Output Size</span>
-                </div>
-                <p
-                  className="folio-display mt-1.5 text-xl tracking-[-0.02em]"
-                  style={{ color: "var(--pk-text)" }}
-                >
+                </strong>
+              </span>
+              <span>
+                Output{" "}
+                <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
                   {formatBytes(
                     metrics?.svgByteSize ?? new TextEncoder().encode(svgSource).byteLength
                   )}
-                </p>
-              </div>
-
-              <div className="border-r p-4" style={{ borderColor: "var(--pk-line)" }}>
-                <div
-                  className="folio-mono flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em]"
-                  style={{ color: "var(--pk-soft)" }}
-                >
-                  <Layers className="h-3.5 w-3.5" style={{ color: "var(--pk-accent-ink)" }} />
-                  <span>GPU Takes</span>
-                </div>
-                <p
-                  className="folio-display mt-1.5 text-xl tracking-[-0.02em]"
-                  style={{ color: "var(--pk-text)" }}
-                >
-                  {metrics?.takes ? `${metrics.takes}` : "1"}
-                  {metrics?.tokensGenerated ? (
-                    <span
-                      className="folio-mono ml-2 text-xs"
-                      style={{ color: "var(--pk-soft)" }}
-                    >
-                      {metrics.tokensGenerated.toLocaleString()} tok
-                    </span>
-                  ) : null}
-                </p>
-              </div>
-
-              <div className="p-4">
-                <div
-                  className="folio-mono flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em]"
-                  style={{ color: "var(--pk-soft)" }}
-                >
-                  <Cpu className="h-3.5 w-3.5" style={{ color: "var(--pk-accent-ink)" }} />
-                  <span>Peak GPU VRAM</span>
-                </div>
-                <p
-                  className="folio-display mt-1.5 text-xl tracking-[-0.02em]"
-                  style={{ color: "var(--pk-text)" }}
-                >
-                  {metrics?.peakVramMb
-                    ? `${(metrics.peakVramMb / 1024).toFixed(2)} GB`
-                    : "Not reported"}
-                </p>
-              </div>
+                </strong>
+              </span>
+              {metrics?.tokensGenerated ? (
+                <span>
+                  Tokens{" "}
+                  <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                    {metrics.tokensGenerated.toLocaleString()}
+                  </strong>
+                </span>
+              ) : null}
+              {metrics?.peakVramMb ? (
+                <span>
+                  Peak VRAM{" "}
+                  <strong className="font-normal" style={{ color: "var(--pk-text)" }}>
+                    {(metrics.peakVramMb / 1024).toFixed(2)} GB
+                  </strong>
+                </span>
+              ) : null}
             </div>
 
             <ComparisonViewer originalUrl={image.previewUrl} svgPreviewUrl={svgPreviewUrl} />

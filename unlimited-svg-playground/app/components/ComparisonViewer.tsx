@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Columns2, SlidersHorizontal } from "lucide-react";
+import { PixelReveal } from "@/app/components/PixelReveal";
 
 interface ComparisonViewerProps {
   originalUrl: string;
@@ -14,37 +15,34 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
   const [mode, setMode] = useState<CompareMode>("side-by-side");
   const [splitPercent, setSplitPercent] = useState<number>(50);
 
-  return (
-    <div className="folio-card p-5 sm:p-6">
-      <div
-        className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4"
-        style={{ borderColor: "var(--pk-line)" }}
-      >
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="folio-square" />
-            <h2
-              className="folio-mono text-xs uppercase tracking-[0.08em]"
-              style={{ color: "var(--pk-text)" }}
-            >
-              Visual Comparison
-            </h2>
-          </div>
-          <p className="folio-mono mt-1 text-[11px]" style={{ color: "var(--pk-soft)" }}>
-            Compare original raster input against the reconstructed SVG output.
-          </p>
-        </div>
+  const getHeadingSize = useCallback(() => {
+    const vw = window.innerWidth;
+    if (vw <= 640) return Math.max(26, vw * 0.072);
+    if (vw <= 1024) return Math.max(32, vw * 0.044);
+    return Math.min(48, Math.max(34, vw * 0.03));
+  }, []);
 
-        <div
-          className="flex items-center border"
-          style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
-        >
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 aria-label="Comparison" className="min-w-0">
+          <span className="sr-only">Comparison</span>
+          <PixelReveal
+            text="Comparison"
+            fontFamily="'GT Standard Trial', 'Lay Grotesk', sans-serif"
+            lineHeight={0.95}
+            letterSpacingEm={-0.04}
+            getFontSize={getHeadingSize}
+          />
+        </h2>
+
+        <div className="inline-flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setMode("side-by-side")}
             className="folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
             style={{
-              backgroundColor: mode === "side-by-side" ? "var(--pk-accent)" : "transparent",
+              backgroundColor: mode === "side-by-side" ? "var(--pk-accent)" : "var(--pk-weak-bg)",
               color: mode === "side-by-side" ? "var(--pk-accent-fg)" : "var(--pk-soft)",
             }}
           >
@@ -54,10 +52,9 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
           <button
             type="button"
             onClick={() => setMode("slider")}
-            className="folio-mono inline-flex items-center gap-1.5 border-l px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            className="folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
             style={{
-              borderColor: "var(--pk-line)",
-              backgroundColor: mode === "slider" ? "var(--pk-accent)" : "transparent",
+              backgroundColor: mode === "slider" ? "var(--pk-accent)" : "var(--pk-weak-bg)",
               color: mode === "slider" ? "var(--pk-accent-fg)" : "var(--pk-soft)",
             }}
           >
@@ -68,54 +65,38 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
       </div>
 
       {mode === "side-by-side" ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <figure
-            className="flex flex-col overflow-hidden border"
-            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
-          >
-            <figcaption
-              className="folio-mono border-b px-3 py-2 text-[11px] uppercase tracking-[0.06em]"
-              style={{ borderColor: "var(--pk-line)", color: "var(--pk-soft)" }}
-            >
-              01 / Original Raster
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <figure className="relative flex h-[340px] items-center justify-center bg-white p-6" style={{ outline: "1px solid var(--pk-line)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={originalUrl}
+              alt="Original uploaded image"
+              className="max-h-full max-w-full object-contain"
+            />
+            <figcaption className="pj-tag pointer-events-none absolute bottom-3 right-3">
+              Original Raster
             </figcaption>
-            <div className="flex h-[320px] items-center justify-center bg-white p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={originalUrl}
-                alt="Original uploaded image"
-                className="max-h-full max-w-full object-contain"
-              />
-            </div>
           </figure>
 
-          <figure
-            className="flex flex-col overflow-hidden border"
-            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
-          >
-            <figcaption
-              className="folio-mono border-b px-3 py-2 text-[11px] uppercase tracking-[0.06em]"
-              style={{ borderColor: "var(--pk-line)", color: "var(--pk-accent-ink)" }}
-            >
-              02 / Generated SVG
+          <figure className="relative flex h-[340px] items-center justify-center bg-white p-6" style={{ outline: "1px solid var(--pk-line)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={svgPreviewUrl}
+              alt="Generated SVG output"
+              className="max-h-full max-w-full object-contain"
+            />
+            <figcaption className="pj-tag pointer-events-none absolute bottom-3 right-3">
+              Generated SVG
             </figcaption>
-            <div className="flex h-[320px] items-center justify-center bg-white p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={svgPreviewUrl}
-                alt="Generated SVG output"
-                className="max-h-full max-w-full object-contain"
-              />
-            </div>
           </figure>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
           <div
-            className="relative h-[380px] overflow-hidden border bg-white"
-            style={{ borderColor: "var(--pk-line)" }}
+            className="relative h-[400px] overflow-hidden bg-white"
+            style={{ outline: "1px solid var(--pk-line)" }}
           >
-            <div className="absolute inset-0 flex items-center justify-center p-4">
+            <div className="absolute inset-0 flex items-center justify-center p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={svgPreviewUrl}
@@ -125,7 +106,7 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
             </div>
 
             <div
-              className="absolute inset-0 flex items-center justify-center p-4"
+              className="absolute inset-0 flex items-center justify-center p-6"
               style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,17 +123,15 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
               style={{ left: `${splitPercent}%`, backgroundColor: "#c9fd34" }}
             />
 
-            <span className="folio-mono pointer-events-none absolute left-3 top-3 bg-[#121212] px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] text-[#f5f5f6]">
-              Original
-            </span>
-            <span className="folio-mono pointer-events-none absolute right-3 top-3 bg-[#c9fd34] px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] text-[#0a0a0a]">
+            <span className="pj-tag pointer-events-none absolute left-3 top-3">Original</span>
+            <span className="folio-mono pointer-events-none absolute right-3 top-3 bg-[#c9fd34] px-2.5 py-1 text-[10px] uppercase tracking-[0.06em] text-[#0a0a0a]">
               SVG
             </span>
           </div>
 
-          <div className="flex items-center gap-3 px-1">
+          <div className="flex items-center gap-4">
             <span
-              className="folio-mono text-[11px] uppercase tracking-[0.06em]"
+              className="folio-mono text-[11px] uppercase"
               style={{ color: "var(--pk-soft)" }}
             >
               Original
@@ -168,7 +147,7 @@ export function ComparisonViewer({ originalUrl, svgPreviewUrl }: ComparisonViewe
               style={{ accentColor: "#c9fd34" }}
             />
             <span
-              className="folio-mono text-[11px] uppercase tracking-[0.06em]"
+              className="folio-mono text-[11px] uppercase"
               style={{ color: "var(--pk-soft)" }}
             >
               SVG

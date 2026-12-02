@@ -43,19 +43,13 @@ export function Navbar() {
   }, []);
 
   const indicator = (() => {
-    if (!status) {
-      return { color: "var(--pk-soft)", text: "CHECKING" };
-    }
+    if (!status) return { color: "var(--pk-soft)", text: "Checking" };
     if (status.status === "operational" && status.inferenceReady) {
-      return { color: "var(--pk-accent)", text: "GPU READY" };
+      return { color: "var(--pk-accent)", text: "GPU Ready" };
     }
-    if (status.status === "unconfigured") {
-      return { color: "#f59e0b", text: "UNCONFIGURED" };
-    }
-    if (status.status === "degraded") {
-      return { color: "#f59e0b", text: "WARMING" };
-    }
-    return { color: "#ef4444", text: "OFFLINE" };
+    if (status.status === "unconfigured") return { color: "#f59e0b", text: "Unconfigured" };
+    if (status.status === "degraded") return { color: "#f59e0b", text: "Warming" };
+    return { color: "#ef4444", text: "Offline" };
   })();
 
   return (
@@ -73,24 +67,15 @@ export function Navbar() {
 
           <a
             href="#"
-            className="flex items-center gap-2.5 px-4 text-sm tracking-tight"
-            style={{ color: "var(--mn-text)" }}
+            className="flex items-center px-4 text-[15px]"
+            style={{ color: "var(--mn-text)", fontFamily: "var(--font-ui)" }}
           >
-            <span className="folio-display text-[15px] tracking-[-0.02em]">UnlimitedSVG</span>
-            <span
-              className="folio-mono hidden border px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] sm:inline-block"
-              style={{
-                borderColor: "var(--mn-border)",
-                color: "var(--mn-muted)",
-              }}
-            >
-              LAB
-            </span>
+            UnlimitedSVG
           </a>
 
           <div
             title={status?.message ?? "Checking inference status"}
-            className="hidden items-center gap-2 border-l px-3.5 md:flex"
+            className="hidden items-center gap-2 border-l px-4 md:flex"
             style={{ borderColor: "var(--mn-border)" }}
           >
             <span
@@ -110,17 +95,10 @@ export function Navbar() {
           <nav className="flex items-stretch" aria-label="Primary navigation">
             <a href={HOME_URL} className="mn-item hidden sm:inline-flex">
               <span className="mn-item__fill" aria-hidden="true" />
-              <span className="mn-item__label">
-                <span>abhinavflac.dev</span>
-              </span>
+              <span className="mn-item__label">abhinavflac.dev</span>
             </a>
 
-            <a
-              href={MODEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mn-item"
-            >
+            <a href={MODEL_URL} target="_blank" rel="noopener noreferrer" className="mn-item">
               <span className="mn-item__fill" aria-hidden="true" />
               <span className="mn-item__label">
                 <span>Model</span>
@@ -128,12 +106,7 @@ export function Navbar() {
               </span>
             </a>
 
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mn-item"
-            >
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="mn-item">
               <span className="mn-item__fill" aria-hidden="true" />
               <span className="mn-item__label">
                 <span>GitHub</span>

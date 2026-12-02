@@ -24,77 +24,64 @@ export function GenerationButton({
   const activePreset = DECODING_PRESETS.find((p) => p.id === preset) ?? DECODING_PRESETS[0];
 
   return (
-    <div className="flex flex-col gap-4 border-t pt-5" style={{ borderColor: "var(--pk-line)" }}>
+    <div className="flex flex-col gap-5 pt-2">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
+          <div
+            role="radiogroup"
+            aria-label="Decoding temperature preset"
+            className="inline-flex items-center gap-1.5"
+          >
+            {DECODING_PRESETS.map((option) => {
+              const selected = option.id === preset;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={isBusy}
+                  onClick={() => onPresetChange(option.id)}
+                  className="folio-mono px-2.5 py-1.5 text-[11px] uppercase tracking-[0.05em] transition-colors disabled:opacity-45"
+                  style={{
+                    backgroundColor: selected ? "var(--pk-accent)" : "var(--pk-weak-bg)",
+                    color: selected ? "var(--pk-accent-fg)" : "var(--pk-soft)",
+                  }}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
           <span
-            className="folio-mono text-[11px] uppercase tracking-[0.06em]"
+            className="folio-mono text-[11px] uppercase"
             style={{ color: "var(--pk-soft)" }}
           >
-            Decoding Temperature
-          </span>
-          <span
-            className="folio-mono text-[11px] uppercase tracking-[0.06em]"
-            style={{ color: "var(--pk-accent-ink)" }}
-          >
-            T = {activePreset.temperature.toFixed(1)}
+            T={activePreset.temperature.toFixed(1)}
           </span>
         </div>
 
-        <div
-          role="radiogroup"
-          aria-label="Decoding temperature preset"
-          className="grid grid-cols-3 border"
-          style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
-        >
-          {DECODING_PRESETS.map((option, idx) => {
-            const selected = option.id === preset;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                disabled={isBusy}
-                onClick={() => onPresetChange(option.id)}
-                className="folio-mono px-2.5 py-2 text-[11px] uppercase tracking-[0.05em] transition-colors disabled:opacity-50"
-                style={{
-                  borderLeft: idx > 0 ? "1px solid var(--pk-line)" : undefined,
-                  backgroundColor: selected ? "var(--pk-accent)" : "transparent",
-                  color: selected ? "var(--pk-accent-fg)" : "var(--pk-soft)",
-                }}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="folio-mono text-[11px] leading-relaxed" style={{ color: "var(--pk-muted)" }}>
+        <p className="folio-mono text-[11px]" style={{ color: "var(--pk-muted)" }}>
           {activePreset.description}
         </p>
       </div>
 
-      <div className="flex items-stretch gap-2">
+      <div className="flex items-stretch gap-2.5">
         <button
           type="button"
           onClick={onConvert}
           disabled={!canConvert || isBusy}
-          className="pk-btn flex-1"
+          className="hero-btn flex-1"
         >
-          <span className="pk-btn__cell pk-btn__cell--in" aria-hidden="true">
-            <PixelArrow size={16} />
+          <span className="hero-btn__arrow hero-btn__arrow--left" aria-hidden="true">
+            {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PixelArrow size={15} />}
           </span>
-
-          <span className="pk-btn__box">
-            <span>{isBusy ? "Generating SVG..." : "Convert to SVG"}</span>
-            <span className="text-[11px] opacity-60">
-              {isBusy ? "GPU" : `T=${activePreset.temperature.toFixed(1)}`}
-            </span>
+          <span className="hero-btn__arrow hero-btn__arrow--right" aria-hidden="true">
+            {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PixelArrow size={15} />}
           </span>
-
-          <span className="pk-btn__cell" aria-hidden="true">
-            {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PixelArrow size={16} />}
+          <span className="hero-btn__box">
+            {isBusy ? "GENERATING SVG..." : "CONVERT TO SVG"}
           </span>
         </button>
 
@@ -102,9 +89,8 @@ export function GenerationButton({
           <button
             type="button"
             onClick={onCancel}
-            className="folio-mono inline-flex items-center gap-1.5 border px-3.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            className="folio-mono inline-flex items-center gap-1.5 px-3.5 text-[11px] uppercase tracking-[0.06em]"
             style={{
-              borderColor: "var(--pk-danger-border)",
               backgroundColor: "var(--pk-danger-bg)",
               color: "var(--pk-danger-text)",
             }}

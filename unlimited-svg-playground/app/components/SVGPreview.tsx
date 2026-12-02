@@ -81,35 +81,112 @@ export function SVGPreview({
         : undefined;
 
   return (
-    <div className="flex h-full flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div
-        className="flex flex-wrap items-center justify-between gap-2 border-b pb-3.5"
-        style={{ borderColor: "var(--pk-line)" }}
+        className="relative flex min-h-[420px] w-full items-center justify-center overflow-auto lg:min-h-[480px]"
+        style={{
+          backgroundColor: "var(--pk-card)",
+          outline: "1px solid var(--pk-line)",
+        }}
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 pr-2">
-            <span className="folio-square" />
-            <h2
-              className="folio-mono text-[11px] uppercase tracking-[0.08em]"
-              style={{ color: "var(--pk-text)" }}
+        {isBusy && (
+          <div className="flex max-w-sm flex-col items-center px-6 py-10 text-center">
+            <Loader2
+              className="mb-4 h-6 w-6 animate-spin"
+              style={{ color: "var(--pk-accent-ink)" }}
+            />
+            <p className="folio-display text-base" style={{ color: "var(--pk-text)" }}>
+              {statusMessage || "Running model inference..."}
+            </p>
+            <div
+              className="folio-mono mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] uppercase"
+              style={{ color: "var(--pk-soft)" }}
             >
-              Vector Output
-            </h2>
+              <span>{formatDurationMs(elapsedMs)}</span>
+              {take > 0 && <span>· Take {take}</span>}
+              {tokensGenerated > 0 && <span>· {tokensGenerated.toLocaleString()} tokens</span>}
+            </div>
           </div>
+        )}
 
+        {!isBusy && phase === "error" && (
+          <div className="flex max-w-md flex-col items-center px-6 py-10 text-center">
+            <AlertTriangle
+              className="mb-3 h-5 w-5"
+              style={{ color: "var(--pk-danger-text)" }}
+            />
+            <p className="folio-display text-base" style={{ color: "var(--pk-text)" }}>
+              Conversion failed
+            </p>
+            <p
+              className="folio-mono mt-2 text-xs leading-relaxed"
+              style={{ color: "var(--pk-soft)" }}
+            >
+              {errorMessage || "An error occurred while converting the image."}
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="folio-mono mt-5 inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em]"
+              style={{
+                backgroundColor: "var(--pk-weak-bg)",
+                color: "var(--pk-weak-fg)",
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Try again</span>
+            </button>
+          </div>
+        )}
+
+        {!isBusy && phase === "completed" && svgPreviewUrl && (
           <div
-            className="flex items-center border"
-            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
+            className={`flex min-h-full min-w-full items-center justify-center p-6 ${
+              backdrop === "checker" ? "svg-checkerboard" : ""
+            }`}
+            style={backdropStyle}
           >
-            {(["light", "checker", "dark"] as const).map((mode, idx) => (
+            {/* Isolated image context: browser disables SVG scripts and external fetches */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={svgPreviewUrl}
+              alt="Generated SVG vector reconstruction"
+              style={{
+                transform: `scale(${zoom})`,
+                transformOrigin: "center center",
+              }}
+              className="max-h-[440px] max-w-full object-contain transition-transform duration-150"
+            />
+          </div>
+        )}
+
+        {!isBusy && phase === "idle" && (
+          <div className="flex max-w-xs flex-col items-center px-6 py-10 text-center">
+            <p className="folio-display text-[17px]" style={{ color: "var(--pk-text)" }}>
+              Vector output renders here
+            </p>
+            <p
+              className="folio-mono mt-2 text-[11px] uppercase leading-relaxed"
+              style={{ color: "var(--pk-muted)" }}
+            >
+              Isolated SVG preview · zoom, copy source, or download
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Clean unboxed control row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-1">
+            {(["light", "checker", "dark"] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setBackdrop(mode)}
                 className="folio-mono px-2 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors"
                 style={{
-                  borderLeft: idx > 0 ? "1px solid var(--pk-line)" : undefined,
-                  backgroundColor: backdrop === mode ? "var(--pk-strong-bg)" : "transparent",
+                  backgroundColor: backdrop === mode ? "var(--pk-strong-bg)" : "var(--pk-weak-bg)",
                   color: backdrop === mode ? "var(--pk-strong-fg)" : "var(--pk-soft)",
                 }}
               >
@@ -118,23 +195,20 @@ export function SVGPreview({
             ))}
           </div>
 
-          <div
-            className="flex items-center border"
-            style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-inset)" }}
-          >
+          <div className="inline-flex items-center gap-1">
             <button
               type="button"
               onClick={() => stepZoom(-1)}
               disabled={!svgPreviewUrl || zoom <= ZOOM_STEPS[0]}
               aria-label="Zoom out"
               className="p-1.5 transition-opacity disabled:opacity-30"
-              style={{ color: "var(--pk-soft)" }}
+              style={{ backgroundColor: "var(--pk-weak-bg)", color: "var(--pk-text)" }}
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
             <span
-              className="folio-mono min-w-[46px] border-x px-1.5 text-center text-[10px]"
-              style={{ borderColor: "var(--pk-line)", color: "var(--pk-text)" }}
+              className="folio-mono min-w-[42px] text-center text-[11px]"
+              style={{ color: "var(--pk-soft)" }}
             >
               {Math.round(zoom * 100)}%
             </span>
@@ -144,7 +218,7 @@ export function SVGPreview({
               disabled={!svgPreviewUrl || zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
               aria-label="Zoom in"
               className="p-1.5 transition-opacity disabled:opacity-30"
-              style={{ color: "var(--pk-soft)" }}
+              style={{ backgroundColor: "var(--pk-weak-bg)", color: "var(--pk-text)" }}
             >
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
@@ -153,8 +227,8 @@ export function SVGPreview({
               onClick={() => setZoom(1)}
               disabled={!svgPreviewUrl || zoom === 1}
               aria-label="Reset zoom"
-              className="border-l p-1.5 transition-opacity disabled:opacity-30"
-              style={{ borderColor: "var(--pk-line)", color: "var(--pk-soft)" }}
+              className="p-1.5 transition-opacity disabled:opacity-30"
+              style={{ backgroundColor: "var(--pk-weak-bg)", color: "var(--pk-text)" }}
             >
               <Maximize2 className="h-3 w-3" />
             </button>
@@ -166,9 +240,8 @@ export function SVGPreview({
             type="button"
             onClick={() => void handleCopy()}
             disabled={!svgSource}
-            className="folio-mono inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+            className="folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-35"
             style={{
-              borderColor: "var(--pk-line)",
               backgroundColor: "var(--pk-weak-bg)",
               color: "var(--pk-weak-fg)",
             }}
@@ -188,114 +261,6 @@ export function SVGPreview({
 
           <DownloadButton svgSource={svgSource} sourceFilename={sourceFilename} />
         </div>
-      </div>
-
-      <div
-        className="relative flex min-h-[380px] flex-1 items-center justify-center overflow-auto border"
-        style={{
-          borderColor: "var(--pk-line)",
-          backgroundColor: "var(--pk-inset)",
-        }}
-      >
-        {isBusy && (
-          <div className="flex max-w-sm flex-col items-center px-6 py-10 text-center">
-            <Loader2
-              className="mb-4 h-7 w-7 animate-spin"
-              style={{ color: "var(--pk-accent-ink)" }}
-            />
-            <p className="text-sm" style={{ color: "var(--pk-text)" }}>
-              {statusMessage || "Running model inference..."}
-            </p>
-            <div
-              className="folio-mono mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] uppercase tracking-[0.05em]"
-              style={{ color: "var(--pk-soft)" }}
-            >
-              <span>ELAPSED {formatDurationMs(elapsedMs)}</span>
-              {take > 0 && <span>· TAKE {take}</span>}
-              {tokensGenerated > 0 && <span>· {tokensGenerated.toLocaleString()} TOKENS</span>}
-            </div>
-            <p className="folio-mono mt-4 text-[11px]" style={{ color: "var(--pk-muted)" }}>
-              Complex graphics can take 15–120 seconds on GPU while vector paths stream.
-            </p>
-          </div>
-        )}
-
-        {!isBusy && phase === "error" && (
-          <div className="flex max-w-md flex-col items-center px-6 py-10 text-center">
-            <div
-              className="mb-3 flex h-10 w-10 items-center justify-center border"
-              style={{
-                borderColor: "var(--pk-danger-border)",
-                backgroundColor: "var(--pk-danger-bg)",
-                color: "var(--pk-danger-text)",
-              }}
-            >
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-            <p className="text-sm" style={{ color: "var(--pk-text)" }}>
-              Conversion failed
-            </p>
-            <p
-              className="folio-mono mt-2 text-xs leading-relaxed"
-              style={{ color: "var(--pk-soft)" }}
-            >
-              {errorMessage || "An error occurred while converting the image."}
-            </p>
-            <button
-              type="button"
-              onClick={onRetry}
-              className="folio-mono mt-4 inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-[0.06em]"
-              style={{
-                borderColor: "var(--pk-line)",
-                backgroundColor: "var(--pk-weak-bg)",
-                color: "var(--pk-weak-fg)",
-              }}
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Try again</span>
-            </button>
-          </div>
-        )}
-
-        {!isBusy && phase === "completed" && svgPreviewUrl && (
-          <div
-            className={`flex min-h-full min-w-full items-center justify-center p-6 ${
-              backdrop === "checker" ? "svg-checkerboard" : ""
-            }`}
-            style={backdropStyle}
-          >
-            {/* Isolated image context: browser blocks SVG scripts, external requests, and DOM access */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={svgPreviewUrl}
-              alt="Generated SVG vector reconstruction"
-              style={{
-                transform: `scale(${zoom})`,
-                transformOrigin: "center center",
-              }}
-              className="max-h-[420px] max-w-full object-contain transition-transform duration-150"
-            />
-          </div>
-        )}
-
-        {!isBusy && phase === "idle" && (
-          <div className="flex max-w-xs flex-col items-center px-6 py-10 text-center">
-            <span className="folio-square mb-3" />
-            <p
-              className="folio-mono text-[11px] uppercase tracking-[0.1em]"
-              style={{ color: "var(--pk-soft)" }}
-            >
-              Vector Output Canvas
-            </p>
-            <p
-              className="folio-mono mt-2.5 text-[11px] leading-relaxed"
-              style={{ color: "var(--pk-muted)" }}
-            >
-              Upload a PNG, JPEG, or WebP image on the left and start conversion to preview the
-              reconstructed SVG in an isolated canvas.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Code2, Copy, WrapText } from "lucide-react";
+import { Check, Copy, WrapText } from "lucide-react";
+import { PixelArrow } from "@/app/components/BrandIcons";
 import { formatBytes } from "@/app/lib/format";
 
 interface SVGCodeViewerProps {
@@ -29,24 +30,18 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
   };
 
   return (
-    <div className="folio-card">
-      <div
-        className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5"
-        style={{ borderColor: "var(--pk-line)" }}
-      >
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Code2 className="h-4 w-4" style={{ color: "var(--pk-accent-ink)" }} />
-          <h2
-            className="folio-mono text-xs uppercase tracking-[0.08em]"
-            style={{ color: "var(--pk-text)" }}
-          >
-            Raw SVG Source
+          <PixelArrow size={16} />
+          <h2 className="folio-display text-xl" style={{ color: "var(--pk-text)" }}>
+            SVG Source
           </h2>
           <span
-            className="folio-mono text-[11px] uppercase tracking-[0.04em]"
+            className="folio-mono text-[11px] uppercase"
             style={{ color: "var(--pk-soft)" }}
           >
-            {formatBytes(stats.bytes)} · {stats.lines.toLocaleString()} LINES
+            {formatBytes(stats.bytes)} · {stats.lines.toLocaleString()} lines
           </span>
         </div>
 
@@ -54,10 +49,9 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
           <button
             type="button"
             onClick={() => setWrapLines((v) => !v)}
-            className="folio-mono inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            className="folio-mono inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.06em] transition-colors"
             style={{
-              borderColor: wrapLines ? "var(--pk-strong-bg)" : "var(--pk-line)",
-              backgroundColor: wrapLines ? "var(--pk-strong-bg)" : "var(--pk-inset)",
+              backgroundColor: wrapLines ? "var(--pk-strong-bg)" : "var(--pk-weak-bg)",
               color: wrapLines ? "var(--pk-strong-fg)" : "var(--pk-soft)",
             }}
           >
@@ -68,9 +62,8 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="folio-mono inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] uppercase tracking-[0.06em] transition-colors"
+            className="folio-mono inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.06em]"
             style={{
-              borderColor: "var(--pk-line)",
               backgroundColor: "var(--pk-weak-bg)",
               color: "var(--pk-weak-fg)",
             }}
@@ -91,10 +84,14 @@ export function SVGCodeViewer({ svgSource }: SVGCodeViewerProps) {
       </div>
 
       <pre
-        className={`folio-mono max-h-[380px] overflow-auto p-5 text-xs leading-relaxed ${
+        className={`folio-ibm max-h-[400px] overflow-auto p-5 text-xs leading-relaxed ${
           wrapLines ? "whitespace-pre-wrap break-all" : "whitespace-pre"
         }`}
-        style={{ backgroundColor: "var(--pk-inset)", color: "var(--pk-text)" }}
+        style={{
+          backgroundColor: "var(--pk-card)",
+          outline: "1px solid var(--pk-line)",
+          color: "var(--pk-text)",
+        }}
       >
         <code>{svgSource}</code>
       </pre>

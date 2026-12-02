@@ -7,41 +7,32 @@ const GITHUB_URL =
 
 export function Footer() {
   return (
-    <footer
-      className="mt-20 border-t"
-      style={{ borderColor: "var(--pk-line)", backgroundColor: "var(--pk-card)" }}
-    >
+    <footer className="mt-24 pb-12 pt-10">
       <div
-        className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 py-8"
+        className="mx-auto flex w-full max-w-[1440px] flex-col gap-5"
         style={{ paddingInline: "var(--page-x)" }}
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a
               href={HOME_URL}
-              className="inline-flex items-center gap-2 text-xs transition-opacity hover:opacity-80"
+              className="inline-flex items-center gap-2 transition-opacity hover:opacity-75"
               style={{ color: "var(--pk-text)" }}
             >
               <LogoMark className="h-4 w-4" />
-              <span className="folio-mono uppercase tracking-[0.06em]">abhinavflac.dev</span>
+              <span className="folio-mono text-xs uppercase tracking-[0.06em]">
+                abhinavflac.dev
+              </span>
             </a>
-
-            <span className="folio-mono text-[11px]" style={{ color: "var(--pk-muted)" }}>
-              /
-            </span>
-
-            <span className="folio-mono text-[11px] uppercase tracking-[0.06em]" style={{ color: "var(--pk-soft)" }}>
-              Powered by Baidu Unlimited-SVG
-            </span>
 
             <a
               href={MODEL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="folio-mono inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.06em] underline-offset-4 hover:underline"
-              style={{ color: "var(--pk-text)" }}
+              style={{ color: "var(--pk-soft)" }}
             >
-              <span>Hugging Face Model</span>
+              <span>Baidu Unlimited-SVG</span>
               <PixelArrow size={12} />
             </a>
 
@@ -50,7 +41,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               className="folio-mono inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.06em] underline-offset-4 hover:underline"
-              style={{ color: "var(--pk-text)" }}
+              style={{ color: "var(--pk-soft)" }}
             >
               <span>GitHub</span>
               <PixelArrow size={12} />
@@ -58,21 +49,20 @@ export function Footer() {
           </div>
 
           <span
-            className="folio-mono text-[11px] uppercase tracking-[0.06em]"
+            className="folio-mono text-[11px] uppercase tracking-[0.05em]"
             style={{ color: "var(--pk-muted)" }}
           >
-            Baidu ERNIE Multimodal Team · MIT License (2026)
+            Powered by Baidu Unlimited-SVG · MIT License (2026)
           </span>
         </div>
 
         <p
-          className="folio-mono max-w-3xl text-[11px] leading-relaxed"
+          className="folio-mono max-w-2xl text-[11px] leading-relaxed"
           style={{ color: "var(--pk-muted)" }}
         >
-          Experimental community lab at unlimited-svg-playground.abhinavflac.dev — not a commercial
-          service. Uploaded images are validated server-side, processed ephemerally for SVG
-          reconstruction, and deleted automatically. Generated SVG markup is parsed and sanitized
-          before display in an isolated image context.
+          Experimental community project on unlimited-svg-playground.abhinavflac.dev. Uploaded
+          images are validated server-side, processed ephemerally, and automatically purged; output
+          SVGs are parsed and sanitized before isolated rendering.
         </p>
       </div>
     </footer>

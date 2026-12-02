@@ -68,34 +68,27 @@ export function UploadZone({ onFileSelected, error, disabled = false }: UploadZo
           setDragging(false);
           handleFiles(e.dataTransfer.files);
         }}
-        className={`flex min-h-[280px] cursor-pointer flex-col items-center justify-center border border-dashed px-6 py-10 text-center transition-colors ${
+        className={`relative flex aspect-[4/3] min-h-[300px] w-full cursor-pointer flex-col items-center justify-center px-6 py-10 text-center transition-colors ${
           disabled ? "pointer-events-none opacity-50" : ""
         }`}
         style={{
-          borderColor: dragging ? "var(--pk-accent)" : "var(--pk-line-strong)",
-          backgroundColor: dragging ? "rgba(201, 253, 52, 0.06)" : "var(--pk-inset)",
+          backgroundColor: dragging ? "rgba(201, 253, 52, 0.08)" : "var(--pk-card)",
+          outline: dragging ? "1px solid var(--pk-accent)" : "1px solid var(--pk-line)",
         }}
       >
-        <div
-          className="mb-4 flex h-11 w-11 items-center justify-center border"
-          style={{
-            borderColor: dragging ? "var(--pk-accent)" : "var(--pk-line)",
-            backgroundColor: dragging ? "var(--pk-accent)" : "var(--pk-weak-bg)",
-            color: dragging ? "var(--pk-accent-fg)" : "var(--pk-text)",
-          }}
-        >
-          <ImagePlus className="h-5 w-5" />
-        </div>
+        <ImagePlus
+          className="mb-4 h-6 w-6"
+          style={{ color: dragging ? "var(--pk-accent-ink)" : "var(--pk-soft)" }}
+        />
 
-        <p className="text-sm" style={{ color: "var(--pk-text)" }}>
-          Drop an image here, paste, or click to select
+        <p className="folio-display text-[17px]" style={{ color: "var(--pk-text)" }}>
+          Drop an image, paste, or select a file
         </p>
-        <p
-          className="folio-mono mt-2 text-[11px] uppercase tracking-[0.06em]"
-          style={{ color: "var(--pk-soft)" }}
-        >
-          PNG · JPG · WEBP — MAX 10 MB — 2048² CANVAS
-        </p>
+
+        <div className="pointer-events-none absolute bottom-3 right-3 flex flex-wrap gap-1.5">
+          <span className="pj-tag">PNG / JPG / WEBP</span>
+          <span className="pj-tag">MAX 10 MB</span>
+        </div>
 
         <input
           ref={inputRef}
@@ -113,9 +106,8 @@ export function UploadZone({ onFileSelected, error, disabled = false }: UploadZo
       {error && (
         <div
           role="alert"
-          className="folio-mono flex items-start gap-2 border px-3 py-2.5 text-xs"
+          className="folio-mono flex items-start gap-2 px-3 py-2.5 text-xs"
           style={{
-            borderColor: "var(--pk-danger-border)",
             backgroundColor: "var(--pk-danger-bg)",
             color: "var(--pk-danger-text)",
           }}
