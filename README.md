@@ -33,7 +33,8 @@ Sanitized SVG -> Isolated <img src="blob:..."> preview, comparison & source view
 
 1. **`unlimited-svg-inference/`** — Separate Private Hugging Face ZeroGPU Space repository (`app.py`, `preprocessing.py`, `requirements.txt`, `README.md`, `test_inference.py`, `tests/`).
 2. **`unlimited-svg-backend/`** — Dedicated FastAPI async job orchestration and security backend (`app/`, `Dockerfile`, `requirements.txt`, `tests/`).
-3. **`unlimited-svg-playground/`** — Separate Next.js App Router frontend & server API repository (`app/`, `tests/`, `next.config.ts`).
+3. **`unlimited-svg-modal/`** — Zero-subscription **Modal** serverless NVIDIA L4 (24 GB BF16) + FastAPI gateway (`modal_app.py`), running on Modal's $0/mo Starter plan ($30/mo free compute credits) with the exact same Next.js API contract.
+4. **`unlimited-svg-playground/`** — Separate Next.js App Router frontend & server API repository (`app/`, `tests/`, `next.config.ts`).
 
 ## Model Integration Findings (Phase 1 Verification)
 

@@ -138,7 +138,7 @@ export default function PlaygroundPage() {
               <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3">
                 <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
                   <Layers className="h-3.5 w-3.5" />
-                  <span>ZeroGPU Takes</span>
+                  <span>GPU Takes</span>
                 </div>
                 <p className="mt-1 font-mono text-sm font-medium text-zinc-100">
                   {metrics?.takes ? `${metrics.takes}` : "1"}

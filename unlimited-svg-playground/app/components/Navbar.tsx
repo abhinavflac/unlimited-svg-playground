@@ -45,7 +45,7 @@ export function Navbar() {
       return { dot: "bg-zinc-500", text: "Checking inference" };
     }
     if (status.status === "operational" && status.inferenceReady) {
-      return { dot: "bg-emerald-500", text: "ZeroGPU Ready" };
+      return { dot: "bg-emerald-500", text: "Inference Ready" };
     }
     if (status.status === "unconfigured") {
       return { dot: "bg-amber-500", text: "Backend Unconfigured" };
