@@ -9,8 +9,6 @@ so unlimited-svg-playground (Next.js on Vercel) connects directly via
 FASTAPI_BACKEND_URL + BACKEND_API_KEY.
 """
 
-from __future__ import annotations
-
 import hmac
 import math
 import os
