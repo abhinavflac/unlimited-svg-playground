@@ -35,6 +35,10 @@ IMAGE_TOKEN_ID = 128815
 PATCH_SIZE = 16
 DOWNSAMPLE_RATIO = 4
 JOB_TTL_SECONDS = 1800
+QUEUE_TIMEOUT_SECONDS = 600
+GENERATION_STALL_SECONDS = 240
+GPU_JOB_TIMEOUT_SECONDS = 1800
+GPU_SCALEDOWN_SECONDS = 300
 MAX_CONCURRENT_JOBS = 2
 
 BACKEND_APP_LOCAL_DIR = Path(__file__).resolve().parent.parent / "unlimited-svg-backend" / "app"
@@ -104,8 +108,8 @@ def _flatten_alpha(image):
     image=gpu_image,
     gpu="L4",
     volumes={"/cache/huggingface": hf_cache_volume},
-    scaledown_window=60,
-    timeout=360,
+    scaledown_window=GPU_SCALEDOWN_SECONDS,
+    timeout=GPU_JOB_TIMEOUT_SECONDS,
     startup_timeout=600,
     max_containers=MAX_CONCURRENT_JOBS,
 )
@@ -433,6 +437,34 @@ class SvgInferenceWorker:
         return self._run_inference_core(clean_png_bytes, temperature, max_tokens, job_id=None)
 
 
+def _mark_job_failed(job_id: str, record: dict, code: str, message: str) -> dict:
+    """Persist a terminal failure so a killed or stalled worker never leaves a job hanging."""
+    now = time.time()
+    record.update(
+        {
+            "status": "failed",
+            "phase_message": message,
+            "error_code": code,
+            "error_message": message,
+            "completed_at": now,
+            "updated_at": now,
+        }
+    )
+    try:
+        job_store[job_id] = record
+    except Exception as exc:
+        print(f"[modal-backend] job_store failure write warning: {exc!r}", flush=True)
+
+    call_id = record.get("modal_call_id")
+    if call_id:
+        try:
+            modal.FunctionCall.from_id(call_id).cancel()
+        except Exception as exc:
+            print(f"[modal-backend] cancel warning: {exc!r}", flush=True)
+
+    return record
+
+
 @app.function(
     image=web_image,
     secrets=[modal.Secret.from_name("unlimited-svg-secrets")],
@@ -558,6 +590,27 @@ def fastapi_gateway():
         record = job_store.get(job_id)
         if not isinstance(record, dict):
             raise HTTPException(status_code=404, detail="Job not found or expired.")
+
+        now = time.time()
+        status = str(record.get("status") or "")
+        created_at = float(record.get("created_at") or now)
+        updated_at = float(record.get("updated_at") or created_at)
+
+        if status in ("queued", "starting") and (now - created_at) > QUEUE_TIMEOUT_SECONDS:
+            record = _mark_job_failed(
+                job_id,
+                record,
+                "worker_start_timeout",
+                "The GPU worker did not start in time. Please retry.",
+            )
+        elif status in ("generating", "sanitizing") and (now - updated_at) > GENERATION_STALL_SECONDS:
+            record = _mark_job_failed(
+                job_id,
+                record,
+                "inference_stalled",
+                "Inference stopped responding mid-generation. Try a simpler image or a higher temperature preset.",
+            )
+
         if (time.time() - float(record.get("updated_at", 0))) > JOB_TTL_SECONDS:
             try:
                 job_store.pop(job_id)
