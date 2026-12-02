@@ -1,0 +1,18 @@
+# Official baidu/Unlimited-SVG ZeroGPU stack:
+# transformers==4.46.3 + huggingface-hub==0.36.0 matches Baidu's validated
+# remote code (modeling_unlimitedsvg.py / modeling_deepseekv2.py).
+# README.md pins sdk_version: 6.13.0 because Gradio 6.17+ requires
+# huggingface-hub>=1.2, which conflicts with transformers 4.46.3.
+torch==2.8.0
+torchvision==0.23.0
+transformers==4.46.3
+tokenizers==0.20.3
+safetensors==0.8.0
+huggingface-hub==0.36.0
+accelerate==1.16.0
+einops==0.8.2
+addict==2.4.0
+easydict==1.14
+matplotlib
+requests==2.34.2
+hf_transfer
