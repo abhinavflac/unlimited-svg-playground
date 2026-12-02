@@ -1,19 +1,31 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 interface SVGCodeViewerProps {
   svgSource: string | null;
   wrapLines?: boolean;
+  streaming?: boolean;
   emptyMessage?: string;
 }
 
 export function SVGCodeViewer({
   svgSource,
   wrapLines = true,
+  streaming = false,
   emptyMessage,
 }: SVGCodeViewerProps) {
-  const lines = useMemo(() => (svgSource ? svgSource.split("\n") : []), [svgSource]);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const lines = useMemo(
+    () => (svgSource && !streaming ? svgSource.split("\n") : []),
+    [svgSource, streaming]
+  );
+
+  useEffect(() => {
+    if (!streaming) return;
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [svgSource, streaming]);
 
   if (!svgSource) {
     return (
@@ -33,8 +45,24 @@ export function SVGCodeViewer({
     );
   }
 
+  // While tokens stream in, one text node per frame beats thousands of line nodes.
+  if (streaming) {
+    return (
+      <div className="workspace-frame">
+        <div className="workspace-code" ref={scrollRef}>
+          <pre
+            className="m-0 whitespace-pre-wrap break-words"
+            style={{ font: "inherit", color: "inherit" }}
+          >
+            {svgSource}
+          </pre>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="workspace-frame">
+    <div className="workspace-frame" ref={scrollRef}>
       <div className={`workspace-code ${wrapLines ? "" : "workspace-code--nowrap"}`}>
         <div>
           {lines.map((line, index) => (

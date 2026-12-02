@@ -29,6 +29,7 @@ export default function PlaygroundPage() {
     tokensGenerated,
     svgSource,
     svgPreviewUrl,
+    liveSource,
     metrics,
     requestDurationMs,
     errorMessage,
@@ -44,6 +45,8 @@ export default function PlaygroundPage() {
 
   const isBusy = phase === "submitting" || phase === "processing";
   const resolvedDurationMs = metrics?.durationMs ?? requestDurationMs;
+  const streamingSource = !svgSource && liveSource.includes("<svg");
+  const codeSource = svgSource ?? (streamingSource ? liveSource : null);
   const svgByteSize = svgSource
     ? (metrics?.svgByteSize ?? new TextEncoder().encode(svgSource).byteLength)
     : null;
@@ -139,6 +142,7 @@ export default function PlaygroundPage() {
                 take={take}
                 tokensGenerated={tokensGenerated}
                 svgPreviewUrl={svgPreviewUrl}
+                liveSource={liveSource}
                 errorMessage={errorMessage}
                 onRetry={() => void startConversion()}
               />
@@ -163,12 +167,24 @@ export default function PlaygroundPage() {
                       <span>{copied ? "Copied" : "Copy"}</span>
                     </PanelAction>
                   </>
+                ) : streamingSource ? (
+                  <span
+                    className="folio-mono inline-flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-[0.06em]"
+                    style={{ color: "var(--pk-soft)" }}
+                  >
+                    <span
+                      className="inline-block h-1.5 w-1.5 animate-pulse"
+                      style={{ backgroundColor: "var(--pk-accent)" }}
+                    />
+                    <span>Streaming</span>
+                  </span>
                 ) : null
               }
             >
               <SVGCodeViewer
-                svgSource={svgSource}
+                svgSource={codeSource}
                 wrapLines={wrapLines}
+                streaming={streamingSource}
                 emptyMessage="Editable markup, generated token by token"
               />
             </WorkspacePanel>

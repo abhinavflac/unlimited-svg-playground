@@ -81,6 +81,8 @@ export interface JobPollResponse {
   metrics: GenerationMetrics | null;
   error: string | null;
   errorCode: string | null;
+  partialDelta?: string | null;
+  partialLength?: number;
 }
 
 export type ExperimentHealthState = "operational" | "degraded" | "unconfigured" | "unreachable";

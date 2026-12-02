@@ -7,8 +7,11 @@ Zero-subscription deployment option using **Modal Starter ($0/month + $30/month 
 - **CPU FastAPI ASGI Gateway (`fastapi_gateway`):** Handles authentication (`X-Backend-API-Key`), magic-byte image validation, EXIF stripping, and async job status polling.
 - **Scale-to-Zero NVIDIA L4 (24 GB BF16) Worker (`SvgInferenceWorker`):** Loads [`baidu/Unlimited-SVG`](https://huggingface.co/baidu/Unlimited-SVG) from a persistent Modal Volume (`unlimited-svg-hf-cache`), runs BF16 eager attention inference, sanitizes SVG with `defusedxml`, and scales down to zero after 5 minutes of idle time.
 
-## Timeouts
+## Live Drawing
 
+The worker republishes the in-progress SVG to the job store every second while it decodes. `GET /api/v1/jobs/{job_id}?since=<chars>` returns only the new tail, so the browser can keep appending without re-downloading the whole document. The playground cuts the buffer at the last complete tag, auto-closes whatever is still open, and renders it as an isolated `<img>` — so paths appear on screen as the model emits them instead of after the job finishes.
+
+## Timeouts
 | Setting | Value | Why |
 |---|---|---|
 | `GPU_JOB_TIMEOUT_SECONDS` | 1800 (30 min) | A full 2048² SVG can emit 12k+ tokens; 6 min was cutting real jobs off mid-generation. |

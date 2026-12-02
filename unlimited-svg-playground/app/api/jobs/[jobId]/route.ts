@@ -17,6 +17,8 @@ interface BackendJobRecord {
   svg?: string | null;
   error_code?: string | null;
   error_message?: string | null;
+  partial_delta?: string | null;
+  partial_length?: number;
   metrics?: {
     duration_ms: number;
     takes: number;
@@ -29,7 +31,7 @@ interface BackendJobRecord {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ jobId: string }> }
 ) {
   const { jobId } = await context.params;
@@ -37,8 +39,13 @@ export async function GET(
     return NextResponse.json({ error: "Invalid job identifier." }, { status: 400 });
   }
 
+  const sinceParam = request.nextUrl.searchParams.get("since");
+  const since = sinceParam && /^\d+$/.test(sinceParam) ? sinceParam : "0";
+
   try {
-    const backendResp = await callBackend(`/api/v1/jobs/${jobId}`, { method: "GET" });
+    const backendResp = await callBackend(`/api/v1/jobs/${jobId}?since=${since}`, {
+      method: "GET",
+    });
     if (backendResp.status === 404) {
       return NextResponse.json({ error: "Conversion job not found or expired." }, { status: 404 });
     }
@@ -106,6 +113,9 @@ export async function GET(
         : null,
       error: record.error_message ?? null,
       errorCode: record.error_code ?? null,
+      partialDelta: typeof record.partial_delta === "string" ? record.partial_delta : null,
+      partialLength:
+        typeof record.partial_length === "number" ? record.partial_length : undefined,
     };
 
     return NextResponse.json(response, {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertTriangle, Loader2, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { LiveSvgPreview } from "@/app/components/LiveSvgPreview";
 import { formatDurationMs } from "@/app/lib/format";
 import type { PlaygroundPhase } from "@/app/hooks/useSvgConversion";
 
@@ -14,6 +15,7 @@ interface SVGPreviewProps {
   take: number;
   tokensGenerated: number;
   svgPreviewUrl: string | null;
+  liveSource?: string;
   errorMessage: string | null;
   onRetry: () => void;
 }
@@ -27,6 +29,7 @@ export function SVGPreview({
   take,
   tokensGenerated,
   svgPreviewUrl,
+  liveSource = "",
   errorMessage,
   onRetry,
 }: SVGPreviewProps) {
@@ -35,6 +38,7 @@ export function SVGPreview({
 
   const isBusy = phase === "submitting" || phase === "processing";
   const showControls = !isBusy && phase === "completed" && Boolean(svgPreviewUrl);
+  const drawingLive = isBusy && liveSource.includes("<svg");
 
   const stepZoom = (direction: -1 | 1) => {
     setZoom((current) => {
@@ -58,7 +62,7 @@ export function SVGPreview({
   return (
     <div className="workspace-frame">
       <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-auto">
-        {isBusy && (
+        {isBusy && !drawingLive && (
           <div className="flex max-w-sm flex-col items-center px-6 py-10 text-center">
             <Loader2
               className="mb-4 h-6 w-6 animate-spin"
@@ -74,6 +78,34 @@ export function SVGPreview({
               <span>{formatDurationMs(elapsedMs)}</span>
               {take > 0 && <span>· Take {take}</span>}
               {tokensGenerated > 0 && <span>· {tokensGenerated.toLocaleString()} tokens</span>}
+            </div>
+          </div>
+        )}
+
+        {drawingLive && (
+          <div className="relative flex min-h-full min-w-full items-center justify-center bg-white p-6">
+            <LiveSvgPreview
+              source={liveSource}
+              className="max-h-[400px] max-w-full object-contain"
+            />
+
+            <span
+              className="folio-mono absolute left-3 top-3 inline-flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-[0.1em]"
+              style={{ backgroundColor: "var(--pk-accent)", color: "var(--pk-accent-fg)" }}
+            >
+              <span
+                className="inline-block h-1.5 w-1.5 animate-pulse"
+                style={{ backgroundColor: "var(--pk-accent-fg)" }}
+              />
+              Drawing live
+            </span>
+
+            <div
+              className="folio-mono absolute bottom-3 left-3 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.06em]"
+              style={{ color: "#5c5c58" }}
+            >
+              <span>{formatDurationMs(elapsedMs)}</span>
+              {tokensGenerated > 0 && <span>{tokensGenerated.toLocaleString()} tokens</span>}
             </div>
           </div>
         )}

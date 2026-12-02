@@ -29,6 +29,7 @@ export interface UseSvgConversionState {
   tokensGenerated: number;
   svgSource: string | null;
   svgPreviewUrl: string | null;
+  liveSource: string;
   metrics: GenerationMetrics | null;
   requestDurationMs: number | null;
   errorMessage: string | null;
@@ -53,6 +54,7 @@ export function useSvgConversion(): UseSvgConversionState {
 
   const [svgSource, setSvgSource] = useState<string | null>(null);
   const [svgPreviewUrl, setSvgPreviewUrl] = useState<string | null>(null);
+  const [liveSource, setLiveSource] = useState<string>("");
   const [metrics, setMetrics] = useState<GenerationMetrics | null>(null);
   const [requestDurationMs, setRequestDurationMs] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -63,6 +65,8 @@ export function useSvgConversion(): UseSvgConversionState {
   const requestStartRef = useRef<number>(0);
   const imageUrlRef = useRef<string | null>(null);
   const svgUrlRef = useRef<string | null>(null);
+  const liveSourceRef = useRef<string>("");
+  const liveCursorRef = useRef<number>(0);
 
   const stopTimers = useCallback(() => {
     if (pollingTimerRef.current) {
@@ -86,6 +90,9 @@ export function useSvgConversion(): UseSvgConversionState {
   const resetGeneration = useCallback(() => {
     stopTimers();
     activeJobIdRef.current = null;
+    liveSourceRef.current = "";
+    liveCursorRef.current = 0;
+    setLiveSource("");
     setPhase("idle");
     setBackendStatus(null);
     setStatusMessage("");
@@ -240,10 +247,13 @@ export function useSvgConversion(): UseSvgConversionState {
         if (activeJobIdRef.current !== jobId) return;
 
         try {
-          const pollResp = await fetch(withBasePath(`/api/jobs/${jobId}`), {
-            method: "GET",
-            cache: "no-store",
-          });
+          const pollResp = await fetch(
+            withBasePath(`/api/jobs/${jobId}?since=${liveCursorRef.current}`),
+            {
+              method: "GET",
+              cache: "no-store",
+            }
+          );
 
           if (!pollResp.ok) {
             const errBody = (await pollResp.json().catch(() => ({}))) as { error?: string };
@@ -266,6 +276,18 @@ export function useSvgConversion(): UseSvgConversionState {
           setTake(data.take);
           setTokensGenerated(data.tokensGenerated);
 
+          const partialLength = data.partialLength ?? 0;
+          if (partialLength < liveCursorRef.current) {
+            // Worker restarted the partial stream; start over so the preview stays coherent.
+            liveSourceRef.current = "";
+            liveCursorRef.current = 0;
+          }
+          if (data.partialDelta) {
+            liveSourceRef.current += data.partialDelta;
+            liveCursorRef.current = partialLength || liveSourceRef.current.length;
+            setLiveSource(liveSourceRef.current);
+          }
+
           if (data.status === "completed" && data.svg) {
             stopTimers();
             activeJobIdRef.current = null;
@@ -283,6 +305,9 @@ export function useSvgConversion(): UseSvgConversionState {
             setSvgSource(data.svg);
             setSvgPreviewUrl(blobUrl);
             setMetrics(data.metrics);
+            liveSourceRef.current = "";
+            liveCursorRef.current = 0;
+            setLiveSource("");
             setPhase("completed");
             return;
           }
@@ -299,8 +324,8 @@ export function useSvgConversion(): UseSvgConversionState {
             return;
           }
 
-          // Poll every 1.5s while active
-          pollingTimerRef.current = setTimeout(() => void poll(), 1500);
+          // Poll fast enough that partial tokens feel live.
+          pollingTimerRef.current = setTimeout(() => void poll(), 700);
         } catch {
           consecutiveErrors += 1;
           if (consecutiveErrors >= 5) {
@@ -334,6 +359,7 @@ export function useSvgConversion(): UseSvgConversionState {
     tokensGenerated,
     svgSource,
     svgPreviewUrl,
+    liveSource,
     metrics,
     requestDurationMs,
     errorMessage,

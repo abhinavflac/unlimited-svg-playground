@@ -39,6 +39,8 @@ QUEUE_TIMEOUT_SECONDS = 600
 GENERATION_STALL_SECONDS = 240
 GPU_JOB_TIMEOUT_SECONDS = 1800
 GPU_SCALEDOWN_SECONDS = 300
+PARTIAL_PUBLISH_SECONDS = 1.0
+MAX_PARTIAL_CHARS = 700_000
 MAX_CONCURRENT_JOBS = 2
 
 BACKEND_APP_LOCAL_DIR = Path(__file__).resolve().parent.parent / "unlimited-svg-backend" / "app"
@@ -253,6 +255,23 @@ class SvgInferenceWorker:
             except Exception as exc:
                 print(f"[modal-gpu] job_store update warning: {exc!r}", flush=True)
 
+        def _publish_partial(text: str) -> None:
+            """Expose the in-progress SVG so the browser can draw it live."""
+            if not job_id:
+                return
+            try:
+                job_store[f"partial:{job_id}"] = text
+            except Exception as exc:
+                print(f"[modal-gpu] partial publish warning: {exc!r}", flush=True)
+
+        def _clear_partial() -> None:
+            if not job_id:
+                return
+            try:
+                job_store.pop(f"partial:{job_id}")
+            except Exception:
+                pass
+
         started = time.perf_counter()
         torch.cuda.reset_peak_memory_stats()
         gpu_name = torch.cuda.get_device_name(0)
@@ -330,6 +349,7 @@ class SvgInferenceWorker:
             chunks: list[str] = []
             tokens_generated = 0
             last_push = 0
+            last_partial_at = 0.0
 
             for piece in streamer:
                 clean_piece = piece.replace(eos_text, "")
@@ -343,6 +363,10 @@ class SvgInferenceWorker:
                             phase_message=f"Generating vector paths ({tokens_generated:,} tokens)...",
                             tokens_generated=tokens_generated,
                         )
+                    now = time.perf_counter()
+                    if job_id and (now - last_partial_at) >= PARTIAL_PUBLISH_SECONDS:
+                        last_partial_at = now
+                        _publish_partial("".join(chunks)[:MAX_PARTIAL_CHARS])
 
             thread.join(timeout=60.0)
             if worker_err:
@@ -362,6 +386,7 @@ class SvgInferenceWorker:
             sanitized = extract_and_sanitize_svg(raw_output)
         except SvgSanitizationError as exc:
             print(f"[modal-gpu] SVG sanitization failed: {exc}", flush=True)
+            _clear_partial()
             _update_record(
                 status="failed",
                 phase_message="Generated SVG failed XML safety validation.",
@@ -398,6 +423,7 @@ class SvgInferenceWorker:
             error_code=None,
             error_message=None,
         )
+        _clear_partial()
         return {"svg": sanitized.svg, "metrics": metrics}
 
     @modal.method()
@@ -412,6 +438,10 @@ class SvgInferenceWorker:
             return self._run_inference_core(clean_png_bytes, temperature, max_tokens, job_id=job_id)
         except Exception as exc:
             print(f"[modal-gpu] job {job_id} error: {exc!r}", flush=True)
+            try:
+                job_store.pop(f"partial:{job_id}")
+            except Exception:
+                pass
             rec = job_store.get(job_id)
             if isinstance(rec, dict) and rec.get("status") != "failed":
                 rec.update(
@@ -584,7 +614,7 @@ def fastapi_gateway():
         )
 
     @api.get("/api/v1/jobs/{job_id}", dependencies=[Depends(require_api_key)])
-    async def get_job(job_id: str):
+    async def get_job(job_id: str, since: int = 0):
         if not job_id_re.match(job_id):
             raise HTTPException(status_code=400, detail="Invalid job identifier.")
         record = job_store.get(job_id)
@@ -612,13 +642,26 @@ def fastapi_gateway():
             )
 
         if (time.time() - float(record.get("updated_at", 0))) > JOB_TTL_SECONDS:
-            try:
-                job_store.pop(job_id)
-            except Exception:
-                pass
+            for key in (job_id, f"partial:{job_id}"):
+                try:
+                    job_store.pop(key)
+                except Exception:
+                    pass
             raise HTTPException(status_code=404, detail="Job expired.")
-        public_record = {k: v for k, v in record.items() if k != "modal_call_id"}
-        return JSONResponse(public_record)
+
+        partial = ""
+        try:
+            stored_partial = job_store.get(f"partial:{job_id}")
+            if isinstance(stored_partial, str):
+                partial = stored_partial
+        except Exception:
+            partial = ""
+
+        cursor = max(0, min(int(since or 0), len(partial)))
+        payload = {k: v for k, v in record.items() if k != "modal_call_id"}
+        payload["partial_delta"] = partial[cursor:]
+        payload["partial_length"] = len(partial)
+        return JSONResponse(payload)
 
     @api.delete("/api/v1/jobs/{job_id}", dependencies=[Depends(require_api_key)])
     async def delete_job(job_id: str):
@@ -638,6 +681,10 @@ def fastapi_gateway():
         record["completed_at"] = time.time()
         record["updated_at"] = time.time()
         job_store[job_id] = record
+        try:
+            job_store.pop(f"partial:{job_id}")
+        except Exception:
+            pass
         return JSONResponse({"job_id": job_id, "cancelled": True})
 
     return api
